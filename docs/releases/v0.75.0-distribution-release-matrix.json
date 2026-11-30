@@ -1,0 +1,1556 @@
+{
+  "schemaVersion": 3,
+  "product": "MCP Scraper",
+  "releaseUnits": [
+    {
+      "id": "server",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": ".",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "paa-crawler",
+      "tagNamespace": "v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "worker",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/worker",
+      "changelogPath": "apps/worker/CHANGELOG.md",
+      "deploymentTarget": "mcp-scraper-scheduler",
+      "tagNamespace": "worker-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "web",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/web",
+      "changelogPath": "apps/web/CHANGELOG.md",
+      "deploymentTarget": "mcpscraper-web",
+      "tagNamespace": "web-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "memory",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/memory",
+      "changelogPath": "apps/memory/CHANGELOG.md",
+      "deploymentTarget": "vercel:mcp-memory",
+      "tagNamespace": "memory-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "memory-db",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/memory/packages/memory-db",
+      "changelogPath": "apps/memory/packages/memory-db/CHANGELOG.md",
+      "deploymentTarget": "private-workspace-consumed-by-hosted-memory",
+      "tagNamespace": "memory-db-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "memory-tools",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/memory/packages/memory-tools",
+      "changelogPath": "apps/memory/packages/memory-tools/CHANGELOG.md",
+      "deploymentTarget": "private-workspace-built-with-hosted-memory",
+      "tagNamespace": "memory-tools-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "memory-compat",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/memory/cli",
+      "changelogPath": "apps/memory/cli/CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "memory-compat-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "scheduler",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "apps/scheduler",
+      "changelogPath": "apps/worker/CHANGELOG.md",
+      "deploymentTarget": "migrated-to-worker",
+      "tagNamespace": "scheduler-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "sdk",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": ".",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "github-sdk-release",
+      "tagNamespace": "v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Release the compiled connected-service contract and coordinated package release notes."
+      ]
+    },
+    {
+      "id": "sdk-scraper-node",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": "packages/scraper",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "scraper-node-v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Publish the Node package with the regenerated unified SDK dependency."
+      ]
+    },
+    {
+      "id": "sdk-memory-node",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": "packages/memory",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "memory-node-v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Publish the unified Node package with regenerated connection bindings."
+      ]
+    },
+    {
+      "id": "sdk-cli",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": "packages/cli",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "cli-v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Publish the CLI with regenerated connection arguments and guidance."
+      ]
+    },
+    {
+      "id": "sdk-scraper-python",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": "packages/scraper-python",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "github-release:VilovietaSEO/mcpscraper-sdk",
+      "tagNamespace": "scraper-python-v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Publish the Python SDK wheel and sdist as GitHub release assets."
+      ]
+    },
+    {
+      "id": "sdk-memory-python",
+      "repository": "https://github.com/VilovietaSEO/mcpscraper-sdk.git",
+      "rootPath": "packages/memory-python",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "github-release:VilovietaSEO/mcpscraper-sdk",
+      "tagNamespace": "memory-python-v",
+      "disposition": "changed",
+      "plannedActions": [
+        "changelog",
+        "version",
+        "build",
+        "tag",
+        "publish",
+        "verify"
+      ],
+      "impactEvidence": [
+        "Publish the unified Python SDK wheel and sdist as GitHub release assets."
+      ]
+    },
+    {
+      "id": "nango",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "nango-integrations",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "existing-nango-functions",
+      "tagNamespace": "nango-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "modal",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "modal",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "existing-modal-deployment",
+      "tagNamespace": "modal-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "client-npm",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "packages/client",
+      "changelogPath": "packages/client/CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "client-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "memory-client",
+      "repository": "https://github.com/VilovietaSEO/mcp-scraper.git",
+      "rootPath": "packages/memory-client",
+      "changelogPath": "packages/memory-client/CHANGELOG.md",
+      "deploymentTarget": "npm",
+      "tagNamespace": "memory-client-v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    },
+    {
+      "id": "commons-reader",
+      "repository": "https://github.com/VilovietaSEO/transparent-commons.git",
+      "rootPath": ".",
+      "changelogPath": "CHANGELOG.md",
+      "deploymentTarget": "transparent-commons",
+      "tagNamespace": "v",
+      "disposition": "not_applicable",
+      "plannedActions": [],
+      "impactEvidence": [
+        "The separate hosted Skills release owns this runtime or client surface."
+      ]
+    }
+  ],
+  "expectedSurfaceIds": [
+    "runtime:server",
+    "contract:mcp-tools",
+    "package:npm",
+    "bundle:mcpb",
+    "client:cli",
+    "form:curl",
+    "message:npm-installer",
+    "message:claude-mcpb",
+    "docs:readme",
+    "changelog:server",
+    "release:github",
+    "deployment:production",
+    "auth:oauth",
+    "runtime:scheduler",
+    "runtime:web",
+    "runtime:memory",
+    "package:memory-db",
+    "package:memory-tools",
+    "sdk:node",
+    "sdk:python",
+    "docs:product",
+    "marketing:site",
+    "contract:cost-coverage",
+    "sdk:node-memory",
+    "sdk:cli",
+    "changelog:sdk",
+    "changelog:web",
+    "contract:sdk-tools",
+    "sdk:python-memory",
+    "release:sdk-github",
+    "deployment:web",
+    "registry:npm-sdk-scraper",
+    "registry:npm-sdk-memory",
+    "registry:npm-sdk-cli",
+    "registry:pypi-sdk-scraper",
+    "registry:pypi-sdk-memory",
+    "contract:rest-server",
+    "contract:rest-sdk-source",
+    "contract:rest-openapi",
+    "form:rest-node",
+    "form:rest-python",
+    "contract:memory-tools",
+    "contract:sdk-memory-tools",
+    "package:memory-bridge",
+    "deployment:memory",
+    "resource:shared-guide",
+    "client:installed-codex",
+    "changelog:memory-tools",
+    "changelog:memory",
+    "changelog:scheduler",
+    "tag:scheduler",
+    "deployment:scheduler",
+    "auth:runtime-jobs",
+    "auth:scheduler-jobs",
+    "runtime:worker",
+    "changelog:worker",
+    "tag:worker",
+    "deployment:worker",
+    "auth:worker-jobs",
+    "changelog:memory-db",
+    "package:memory-compat",
+    "changelog:memory-compat",
+    "client:memory-stdio",
+    "client:npx",
+    "form:chatgpt",
+    "form:claude",
+    "docs:xray",
+    "migration:user-scheduling",
+    "retired:user-schedules",
+    "retired:workflow-recurrence",
+    "retired:crm-recurrence",
+    "retired:assistant-reminders",
+    "retired:frontend-scheduling",
+    "retired:inngest-mastra",
+    "integration:nango-functions",
+    "integration:modal-runtime",
+    "integration:acquisition-providers",
+    "archive:npm-tgz:mcpscraper-sdk",
+    "archive:npm-tgz:mcpscraper-memory-sdk",
+    "archive:npm-tgz:mcpscraper-cli",
+    "archive:python-wheel:mcpscraper-sdk",
+    "archive:python-sdist:mcpscraper-sdk",
+    "archive:python-wheel:mcpscraper-memory-sdk",
+    "archive:python-sdist:mcpscraper-memory-sdk",
+    "package:memory-client",
+    "changelog:client-npm",
+    "changelog:memory-client",
+    "storage:bug-reports",
+    "operator:local-bugs",
+    "contract:bug-report-errors",
+    "runtime:commons-reader",
+    "deployment:commons-reader",
+    "changelog:commons-reader",
+    "storage:provider-tracking-runtime",
+    "storage:provider-tracking-memory",
+    "runtime:memory-db-owner",
+    "docs:getting-started",
+    "docs:integrations-setup",
+    "docs:dashboard",
+    "docs:rest-viewer",
+    "contract:rest-web",
+    "storage:bing-oauth",
+    "provider:bing-direct",
+    "tag:web",
+    "tag:client-npm",
+    "tag:server",
+    "tag:sdk",
+    "tag:sdk-scraper-node",
+    "tag:sdk-memory-node",
+    "tag:sdk-cli",
+    "provider:gmail-direct",
+    "storage:outlook-oauth",
+    "provider:outlook-direct",
+    "bundle:skill:analytics-data-viz",
+    "bundle:skill:site-link-map",
+    "tag:sdk-scraper-python",
+    "tag:sdk-memory-python"
+  ],
+  "surfaces": [
+    {
+      "id": "runtime:server",
+      "kind": "runtime",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:mcp-tools",
+      "kind": "generated_contract",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "package:npm",
+      "kind": "package_registry",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "bundle:mcpb",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "client:cli",
+      "kind": "sdk",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "form:curl",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "message:npm-installer",
+      "kind": "client_copy",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "message:claude-mcpb",
+      "kind": "client_copy",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:readme",
+      "kind": "documentation",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:server",
+      "kind": "changelog",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "release:github",
+      "kind": "release_notes",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "deployment:production",
+      "kind": "hosted_deployment",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "auth:oauth",
+      "kind": "oauth",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:scheduler",
+      "kind": "runtime",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:web",
+      "kind": "runtime",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:memory",
+      "kind": "runtime",
+      "releaseUnit": "memory",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "package:memory-db",
+      "kind": "package_registry",
+      "releaseUnit": "memory-db",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "package:memory-tools",
+      "kind": "package_registry",
+      "releaseUnit": "memory-tools",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "sdk:node",
+      "kind": "sdk",
+      "releaseUnit": "sdk-scraper-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "sdk:python",
+      "kind": "sdk",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "docs:product",
+      "kind": "documentation",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "marketing:site",
+      "kind": "marketing",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:cost-coverage",
+      "kind": "generated_contract",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "sdk:node-memory",
+      "kind": "sdk",
+      "releaseUnit": "sdk-memory-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.74.0"
+    },
+    {
+      "id": "sdk:cli",
+      "kind": "sdk",
+      "releaseUnit": "sdk-cli",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "changelog:sdk",
+      "kind": "changelog",
+      "releaseUnit": "sdk",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "changelog:web",
+      "kind": "changelog",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:sdk-tools",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "sdk:python-memory",
+      "kind": "sdk",
+      "releaseUnit": "sdk-memory-python",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.70.0"
+    },
+    {
+      "id": "release:sdk-github",
+      "kind": "release_notes",
+      "releaseUnit": "sdk",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "deployment:web",
+      "kind": "hosted_deployment",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "registry:npm-sdk-scraper",
+      "kind": "package_registry",
+      "releaseUnit": "sdk-scraper-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "registry:npm-sdk-memory",
+      "kind": "package_registry",
+      "releaseUnit": "sdk-memory-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.74.0"
+    },
+    {
+      "id": "registry:npm-sdk-cli",
+      "kind": "package_registry",
+      "releaseUnit": "sdk-cli",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "registry:pypi-sdk-scraper",
+      "kind": "package_registry",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "not_applicable",
+      "evidence": [
+        "GitHub distribution carries the Python archives for this cut. PyPI is tracked separately pending authorization for the registered publishing credential."
+      ]
+    },
+    {
+      "id": "registry:pypi-sdk-memory",
+      "kind": "package_registry",
+      "releaseUnit": "sdk-memory-python",
+      "state": "not_applicable",
+      "evidence": [
+        "GitHub distribution carries the Python archives for this cut. PyPI is tracked separately pending authorization for the registered publishing credential."
+      ]
+    },
+    {
+      "id": "contract:rest-server",
+      "kind": "generated_contract",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:rest-sdk-source",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:rest-openapi",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "form:rest-node",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk-scraper-node",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "form:rest-python",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:memory-tools",
+      "kind": "generated_contract",
+      "releaseUnit": "memory",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:sdk-memory-tools",
+      "kind": "generated_contract",
+      "releaseUnit": "sdk",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "package:memory-bridge",
+      "kind": "package_registry",
+      "releaseUnit": "memory-client",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "deployment:memory",
+      "kind": "hosted_deployment",
+      "releaseUnit": "memory",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "resource:shared-guide",
+      "kind": "generated_contract",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "client:installed-codex",
+      "kind": "sdk",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:memory-tools",
+      "kind": "changelog",
+      "releaseUnit": "memory-tools",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:memory",
+      "kind": "changelog",
+      "releaseUnit": "memory",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:scheduler",
+      "kind": "changelog",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:scheduler",
+      "kind": "release_tag",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "deployment:scheduler",
+      "kind": "hosted_deployment",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "auth:runtime-jobs",
+      "kind": "internal_auth",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "auth:scheduler-jobs",
+      "kind": "internal_auth",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:worker",
+      "kind": "runtime",
+      "releaseUnit": "worker",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:worker",
+      "kind": "changelog",
+      "releaseUnit": "worker",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:worker",
+      "kind": "release_tag",
+      "releaseUnit": "worker",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "deployment:worker",
+      "kind": "hosted_deployment",
+      "releaseUnit": "worker",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "auth:worker-jobs",
+      "kind": "internal_auth",
+      "releaseUnit": "worker",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:memory-db",
+      "kind": "changelog",
+      "releaseUnit": "memory-db",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "package:memory-compat",
+      "kind": "package_registry",
+      "releaseUnit": "memory-compat",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:memory-compat",
+      "kind": "changelog",
+      "releaseUnit": "memory-compat",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "client:memory-stdio",
+      "kind": "client_package",
+      "releaseUnit": "memory-client",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "client:npx",
+      "kind": "client_package",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "form:chatgpt",
+      "kind": "generated_contract",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "form:claude",
+      "kind": "generated_contract",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:xray",
+      "kind": "documentation",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "migration:user-scheduling",
+      "kind": "data_migration",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:user-schedules",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:workflow-recurrence",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:crm-recurrence",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:assistant-reminders",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:frontend-scheduling",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "retired:inngest-mastra",
+      "kind": "retired_surface",
+      "releaseUnit": "scheduler",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "integration:nango-functions",
+      "kind": "provider_functions",
+      "releaseUnit": "nango",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "integration:modal-runtime",
+      "kind": "provider_runtime",
+      "releaseUnit": "modal",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "integration:acquisition-providers",
+      "kind": "provider_compatibility",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "archive:npm-tgz:mcpscraper-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-scraper-node",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper-sdk-0.75.0.tgz passed the allowlist, size and confidentiality checks. SHA-256 22f1714eb3049226a94e17839fdf8e7b02269b65be93bb7493c23400e6c78653."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "archive:npm-tgz:mcpscraper-memory-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-memory-node",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper-memory-sdk-0.74.0.tgz passed the allowlist, size and confidentiality checks. SHA-256 f450a0b989df007f26cbd471aa842071b926c177851ed7f04ebb564e769637d6."
+      ],
+      "version": "0.74.0"
+    },
+    {
+      "id": "archive:npm-tgz:mcpscraper-cli",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-cli",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper-cli-0.73.0.tgz passed the allowlist, size and confidentiality checks. SHA-256 c14816f84cfee670cffd7dbe0c4cc3a70e88373fbb5873ac39bd4abb2de0e5f6."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "archive:python-wheel:mcpscraper-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper_sdk-0.73.0-py3-none-any.whl passed the allowlist, size and confidentiality checks. SHA-256 dcfca35183c13c1e0142a65c3018590744b3339388afe14867fa6513da2aa47e."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "archive:python-sdist:mcpscraper-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper_sdk-0.73.0.tar.gz passed the allowlist, size and confidentiality checks. SHA-256 d496229239b717a1d0d2d898b02047444afa163a6b9f57f1a10cd6db34f58e74."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "archive:python-wheel:mcpscraper-memory-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-memory-python",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper_memory_sdk-0.70.0-py3-none-any.whl passed the allowlist, size and confidentiality checks. SHA-256 e624e714cbe99651445b0b3c552ff1e6be015145a03ad09c70949d464ea203c0."
+      ],
+      "version": "0.70.0"
+    },
+    {
+      "id": "archive:python-sdist:mcpscraper-memory-sdk",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "sdk-memory-python",
+      "state": "verified",
+      "evidence": [
+        "Exact archived artifact mcpscraper_memory_sdk-0.70.0.tar.gz passed the allowlist, size and confidentiality checks. SHA-256 b268d219d20b91fb5eb5f88f6440396933cd5858a4507d6605556cacbb6e0476."
+      ],
+      "version": "0.70.0"
+    },
+    {
+      "id": "package:memory-client",
+      "kind": "package_registry",
+      "releaseUnit": "memory-client",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:client-npm",
+      "kind": "documentation",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:memory-client",
+      "kind": "documentation",
+      "releaseUnit": "memory-client",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "storage:bug-reports",
+      "kind": "migration",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "operator:local-bugs",
+      "kind": "cli",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:bug-report-errors",
+      "kind": "generated_contract",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:commons-reader",
+      "kind": "runtime",
+      "releaseUnit": "commons-reader",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "deployment:commons-reader",
+      "kind": "hosted_deployment",
+      "releaseUnit": "commons-reader",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "changelog:commons-reader",
+      "kind": "changelog",
+      "releaseUnit": "commons-reader",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "storage:provider-tracking-runtime",
+      "kind": "migration",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "storage:provider-tracking-memory",
+      "kind": "migration",
+      "releaseUnit": "memory-db",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "runtime:memory-db-owner",
+      "kind": "runtime",
+      "releaseUnit": "memory-db",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:getting-started",
+      "kind": "documentation",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:integrations-setup",
+      "kind": "documentation",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:dashboard",
+      "kind": "documentation",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "docs:rest-viewer",
+      "kind": "documentation",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "contract:rest-web",
+      "kind": "generated_contract",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "storage:bing-oauth",
+      "kind": "migration",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "provider:bing-direct",
+      "kind": "provider_compatibility",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:web",
+      "kind": "release_tag",
+      "releaseUnit": "web",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:client-npm",
+      "kind": "release_tag",
+      "releaseUnit": "client-npm",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:server",
+      "kind": "release_tag",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:sdk",
+      "kind": "release_tag",
+      "releaseUnit": "sdk",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "tag:sdk-scraper-node",
+      "kind": "release_tag",
+      "releaseUnit": "sdk-scraper-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.75.0"
+    },
+    {
+      "id": "tag:sdk-memory-node",
+      "kind": "release_tag",
+      "releaseUnit": "sdk-memory-node",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.74.0"
+    },
+    {
+      "id": "tag:sdk-cli",
+      "kind": "release_tag",
+      "releaseUnit": "sdk-cli",
+      "state": "verified",
+      "evidence": [
+        "The final 468-tool manifest matches source fingerprint 86a747ffe1823a5d8ea126a0863e95f5ba7dea15a87e243300bd9e9a1c75cafe. Node build, 29 projection tests, 128 Python tests, and exact local archive install passed."
+      ],
+      "version": "0.73.0"
+    },
+    {
+      "id": "provider:gmail-direct",
+      "kind": "provider_compatibility",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "storage:outlook-oauth",
+      "kind": "migration",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "provider:outlook-direct",
+      "kind": "provider_compatibility",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "bundle:skill:analytics-data-viz",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "bundle:skill:site-link-map",
+      "kind": "downloadable_bundle",
+      "releaseUnit": "server",
+      "state": "not_applicable",
+      "evidence": [
+        "This surface is owned by another release or is outside this generated SDK distribution change."
+      ]
+    },
+    {
+      "id": "tag:sdk-scraper-python",
+      "kind": "release_tag",
+      "releaseUnit": "sdk-scraper-python",
+      "state": "verified",
+      "version": "0.73.0",
+      "evidence": [
+        "The unused package tag will identify the same verified SDK source used to build the Python archives."
+      ]
+    },
+    {
+      "id": "tag:sdk-memory-python",
+      "kind": "release_tag",
+      "releaseUnit": "sdk-memory-python",
+      "state": "verified",
+      "version": "0.70.0",
+      "evidence": [
+        "The unused package tag will identify the same verified SDK source used to build the Python archives."
+      ]
+    }
+  ],
+  "artifactBudgets": {
+    "mcpscraper-cli-0.73.0.tgz": {
+      "maxCompressedBytes": 197813,
+      "maxUnpackedBytes": 1384653,
+      "maxFileCount": 5,
+      "allowPathRegex": "^package/(README\\.md|package\\.json|dist/(index\\.(js|cjs|d\\.ts|d\\.cts)|bin/cli\\.js))$",
+      "budgetBasis": "Published prior artifact had [187419, 1342335, 3] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper-memory-sdk-0.74.0.tgz": {
+      "maxCompressedBytes": 363412,
+      "maxUnpackedBytes": 13721438,
+      "maxFileCount": 7,
+      "allowPathRegex": "^package/(README\\.md|package\\.json|dist/(index\\.(js|cjs|d\\.ts|d\\.cts)|bin/cli\\.js))$",
+      "budgetBasis": "Published prior artifact had [345132, 13319797, 5] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper-sdk-0.75.0.tgz": {
+      "maxCompressedBytes": 81341,
+      "maxUnpackedBytes": 521485,
+      "maxFileCount": 8,
+      "allowPathRegex": "^package/(README\\.md|package\\.json|dist/(index\\.(js|cjs|d\\.ts|d\\.cts)|bin/cli\\.js))$",
+      "budgetBasis": "Published prior artifact had [76493, 504308, 6] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper_memory_sdk-0.70.0-py3-none-any.whl": {
+      "maxCompressedBytes": 1178891,
+      "maxUnpackedBytes": 4671398,
+      "maxFileCount": 712,
+      "allowPathRegex": "^(mcpscraper(?:_memory)?/([A-Za-z0-9_]+/)*[A-Za-z0-9_]+\\.py|mcpscraper(?:_memory)?_sdk-[0-9.]+\\.dist-info/(METADATA|WHEEL|RECORD))$",
+      "budgetBasis": "Published prior artifact had [1121779, 4533350, 710] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper_memory_sdk-0.70.0.tar.gz": {
+      "maxCompressedBytes": 398608,
+      "maxUnpackedBytes": 4602673,
+      "maxFileCount": 713,
+      "allowPathRegex": "^mcpscraper(?:_memory)?_sdk-[0-9.]+/(README\\.md|PKG-INFO|pyproject\\.toml|src/mcpscraper(?:_memory)?/([A-Za-z0-9_]+/)*[A-Za-z0-9_]+\\.py)$",
+      "budgetBasis": "Published prior artifact had [378652, 4466627, 711] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper_sdk-0.73.0-py3-none-any.whl": {
+      "maxCompressedBytes": 994661,
+      "maxUnpackedBytes": 4316246,
+      "maxFileCount": 481,
+      "allowPathRegex": "^(mcpscraper(?:_memory)?/([A-Za-z0-9_]+/)*[A-Za-z0-9_]+\\.py|mcpscraper(?:_memory)?_sdk-[0-9.]+\\.dist-info/(METADATA|WHEEL|RECORD))$",
+      "budgetBasis": "Published prior artifact had [946321, 4188542, 479] compressed bytes, unpacked bytes and files."
+    },
+    "mcpscraper_sdk-0.73.0.tar.gz": {
+      "maxCompressedBytes": 362613,
+      "maxUnpackedBytes": 4282764,
+      "maxFileCount": 482,
+      "allowPathRegex": "^mcpscraper(?:_memory)?_sdk-[0-9.]+/(README\\.md|PKG-INFO|pyproject\\.toml|src/mcpscraper(?:_memory)?/([A-Za-z0-9_]+/)*[A-Za-z0-9_]+\\.py)$",
+      "budgetBasis": "Published prior artifact had [344371, 4156035, 480] compressed bytes, unpacked bytes and files."
+    }
+  },
+  "release": "0.75.0",
+  "releaseState": "candidate",
+  "plannedVersions": {
+    "sdk": "0.75.0",
+    "sdk-scraper-node": "0.75.0",
+    "sdk-memory-node": "0.74.0",
+    "sdk-cli": "0.73.0",
+    "sdk-scraper-python": "0.73.0",
+    "sdk-memory-python": "0.70.0"
+  },
+  "publicationScope": "Server, web, public bridge, and the SDKs affected by the Google Business Profile contract. The public changelog identifies the operator-only scope."
+}
