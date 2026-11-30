@@ -17,6 +17,10 @@ export interface Input {
 
 export type Output =
   | {
+      provenance?: {
+        tool: string;
+        untrustedContent: true;
+      };
       ok: boolean;
       result?: unknown;
       error: string | null;

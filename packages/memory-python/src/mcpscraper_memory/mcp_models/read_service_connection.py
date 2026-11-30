@@ -11,9 +11,17 @@ class ReadServiceConnectionInput(BaseModel):
     args: Union[dict[str, Any], None] = Field(None, alias='args', description='Arguments for the tool, if it needs any (e.g. a channel id, a date filter).')
 
 
+ReadServiceConnectionOutputVariant1Provenance = TypedDict('ReadServiceConnectionOutputVariant1Provenance', {
+    'tool': Required[str],
+    'untrustedContent': Required[Literal[True]],
+})
+ReadServiceConnectionOutputVariant1Provenance.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 class ReadServiceConnectionOutputVariant1(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=True)
 
+    provenance: Union[ReadServiceConnectionOutputVariant1Provenance, None] = Field(None, alias='provenance', description='')
     ok: bool = Field(..., alias='ok', description='')
     result: Union[Any, None] = Field(None, alias='result', description='')
     error: Union[str, None] = Field(..., alias='error', description='')

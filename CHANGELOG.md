@@ -4,6 +4,14 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-11-30 — targets mcp-scraper 1.18.0
+
+### Added
+
+- Discover and call the operator-scoped Google Business Profile integration through the existing connection tools. Provider reads include result provenance. Google approval and consent are required.
+- Refresh the Node, Python and CLI bindings from the server's complete tool contract.
+- Node versions: scraper SDK 0.75.0, unified client 0.74.0, CLI 0.73.0. Python distributions: scraper 0.73.0 and unified client 0.70.0, distributed as release assets.
+
 ## [0.74.0] - 2026-11-25 — targets mcp-scraper 1.17.0
 
 ### Added
