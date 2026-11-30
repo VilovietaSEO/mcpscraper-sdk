@@ -28462,7 +28462,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "list_service_connections",
     "category": "connections",
     "title": "List Connected Services",
-    "description": "List authorized service connections, including Gmail, Outlook, Google Business Profile, Google Analytics, and Search Console. Find the tenant-owned connectionId, verified provider identity, exact readTools and actionTools, and permission or feature blockers. Use these names with describe_service_connection_tool, read_service_connection, or call_service_connection_action. Writes require an enabled connection and an allowed action. For a returned Search Console performance tableName, use table-describe and table-query for historical filtering.",
+    "description": "List authorized connections, including Gmail, Outlook, Google Business Profile, Google Analytics, and Search Console. Find tenant-owned connectionId, verified provider identity, exact readTools and actionTools, and permission blockers. Use these names with describe_service_connection_tool, read_service_connection, or call_service_connection_action. Writes require an enabled connection and allowed action. For an existing tenant-owned Search Console performance table, use its tableName with table-describe and table-query.",
     "inputSchema": {
       "type": "object",
       "properties": {
