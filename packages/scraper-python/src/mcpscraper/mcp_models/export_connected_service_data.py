@@ -20,6 +20,13 @@ ExportConnectedServiceDataInputGoogleAnalytics = TypedDict('ExportConnectedServi
 ExportConnectedServiceDataInputGoogleAnalytics.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
 
 
+ExportConnectedServiceDataInputSlackFilter = TypedDict('ExportConnectedServiceDataInputSlackFilter', {
+    'keyword': NotRequired[Annotated[str, Field(min_length=1, max_length=300)]],
+    'mentionedUser': NotRequired[str],
+})
+ExportConnectedServiceDataInputSlackFilter.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
+
+
 ExportConnectedServiceDataInputContinuationScopeBing = TypedDict('ExportConnectedServiceDataInputContinuationScopeBing', {
     'siteUrls': NotRequired[Annotated[list[Annotated[str, Field(max_length=2048)]], Field(min_length=1, max_length=100)]],
     'reports': NotRequired[Annotated[list[Literal['search-performance', 'queries', 'pages', 'crawl', 'sitemaps']], Field(min_length=1, max_length=5)]],
@@ -37,9 +44,20 @@ ExportConnectedServiceDataInputContinuationScopeGoogleAnalytics = TypedDict('Exp
 ExportConnectedServiceDataInputContinuationScopeGoogleAnalytics.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
 
 
+ExportConnectedServiceDataInputContinuationScopeSlackSlackFilter = TypedDict('ExportConnectedServiceDataInputContinuationScopeSlackSlackFilter', {
+    'keyword': NotRequired[Annotated[str, Field(min_length=1, max_length=300)]],
+    'mentionedUser': NotRequired[str],
+})
+ExportConnectedServiceDataInputContinuationScopeSlackSlackFilter.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
+
+
 ExportConnectedServiceDataInputContinuationScopeSlack = TypedDict('ExportConnectedServiceDataInputContinuationScopeSlack', {
-    'channelId': Required[str],
+    'channelId': NotRequired[str],
+    'channelIds': NotRequired[Annotated[list[str], Field(min_length=1, max_length=50)]],
+    'slackConversationTypes': NotRequired[Annotated[list[Literal['public_channel', 'private_channel', 'im', 'mpim']], Field(min_length=1, max_length=4)]],
     'includeThreads': Required[bool],
+    'slackFilter': NotRequired[ExportConnectedServiceDataInputContinuationScopeSlackSlackFilter],
+    'includeOlderThreads': NotRequired[bool],
 })
 ExportConnectedServiceDataInputContinuationScopeSlack.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
 
@@ -66,18 +84,22 @@ class ExportConnectedServiceDataInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
     connection_id: Annotated[str, Field(min_length=1)] = Field(..., alias='connectionId', description='A tenant-owned connectionId from list_service_connections.')
-    dataset: Union[Literal['auto', 'emails', 'calendar_events', 'zoom_recordings', 'zoom_transcripts', 'slack_channel_messages', 'meta_ads_insights', 'search_console_performance', 'google_analytics_reports', 'bing_webmaster_reports', 'resend_data', 'resend_emails', 'resend_received_emails', 'resend_logs', 'resend_contacts', 'resend_broadcasts', 'resend_templates'], None] = Field(None, alias='dataset', description='Dataset to export. Bing auto-selects bing_webmaster_reports for cross-site reports with seven-day private snapshots and resumable export. Choose google_analytics_reports for GA4 aggregate export across selected or discovered properties. auto maps Gmail to emails, Google Calendar to calendar_events, Zoom to zoom_transcripts, Meta Marketing to meta_ads_insights, Google Search Console to search_console_performance, Resend to resend_data, and Slack to slack_channel_messages when channelId is supplied. Slack walks top-level channel history plus threaded replies server-side. Search Console walks bounded Search Analytics rows across every accessible property. Meta walks daily account, campaign, ad-set, and ad insight levels across the connected ad accounts. The Resend aggregate walks 12 practical safe collections; six core collections are also individually selectable.')
-    bing: Union[ExportConnectedServiceDataInputBing, None] = Field(None, alias='bing', description='Bing site URLs and reports. Omit to export all accessible sites across traffic, top queries/pages, crawl and current sitemaps. Dated rows are filtered locally; provider coverage may be incomplete.')
-    google_analytics: Union[ExportConnectedServiceDataInputGoogleAnalytics, None] = Field(None, alias='googleAnalytics', description='GA4 report query for dataset google_analytics_reports. Produces aggregate rows with quality metadata, signed resumable pagination and explicit property failure records; not raw event export.')
-    channel_id: Union[Annotated[str, Field(min_length=2, max_length=100)], None] = Field(None, alias='channelId', description='Slack conversation ID to export. Required for a new slack_channel_messages export; preserved inside continuation on resume. The export never joins a channel.')
-    include_threads: Union[bool, None] = Field(None, alias='includeThreads', description='For Slack exports, automatically fetch every threaded reply. Defaults to true.')
-    all_time: Union[bool, None] = Field(None, alias='allTime', description='For Slack exports only, read all accessible channel history instead of the default seven-day range. Do not combine with from, lastDays, or continuation.')
-    last_days: Union[Annotated[int, Field(ge=1, le=90)], None] = Field(None, alias='lastDays', description='Relative range ending at to (or now). Defaults to 7 when from is omitted. Do not pass together with from. Slack all-time exports use allTime instead.')
-    from_: Union[str, None] = Field(None, alias='from', description='Inclusive RFC3339 range start. Use instead of lastDays.')
-    to: Union[str, None] = Field(None, alias='to', description='Exclusive RFC3339 range end. Defaults to now.')
-    max_items: Union[Annotated[int, Field(ge=1, le=5000)], None] = Field(None, alias='maxItems', description='Maximum records to include in this export invocation. Pagination and detail retrieval happen server-side.')
-    delivery: Union[Literal['auto', 'artifact'], None] = Field(None, alias='delivery', description='auto returns small results inline and stores larger results in private Blob. artifact always creates a private downloadable JSONL artifact.')
-    continuation: Union[ExportConnectedServiceDataInputContinuation, None] = Field(None, alias='continuation', description='Preferred resume input. Pass the entire continuation object returned by a prior partial export unchanged; it preserves the exact original range and dataset.')
+    dataset: Union[Literal['auto', 'emails', 'calendar_events', 'zoom_recordings', 'zoom_transcripts', 'slack_channel_messages', 'meta_ads_insights', 'search_console_performance', 'google_analytics_reports', 'bing_webmaster_reports', 'resend_data', 'resend_emails', 'resend_received_emails', 'resend_logs', 'resend_contacts', 'resend_broadcasts', 'resend_templates'], None] = Field(None, alias='dataset', description='Dataset. Auto selects the provider default, including Slack messages when a conversation selection is supplied.')
+    bing: Union[ExportConnectedServiceDataInputBing, None] = Field(None, alias='bing', description='Select Bing sites and reports. Omit to export all accessible sites.')
+    google_analytics: Union[ExportConnectedServiceDataInputGoogleAnalytics, None] = Field(None, alias='googleAnalytics', description='GA4 aggregate report selection and filters.')
+    channel_id: Union[Annotated[str, Field(min_length=2, max_length=100)], None] = Field(None, alias='channelId', description='One Slack conversation ID. The export never joins conversations.')
+    channel_ids: Union[Annotated[list[Annotated[str, Field(min_length=2, max_length=100)]], Field(min_length=1, max_length=50)], None] = Field(None, alias='channelIds', description='Specific Slack conversation IDs.')
+    slack_conversation_types: Union[Annotated[list[Literal['public_channel', 'private_channel', 'im', 'mpim']], Field(min_length=1, max_length=4)], None] = Field(None, alias='slackConversationTypes', description='Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.')
+    slack_filter: Union[ExportConnectedServiceDataInputSlackFilter, None] = Field(None, alias='slackFilter', description='Match literal keywords, exact @mentions, or both.')
+    include_older_threads: Union[bool, None] = Field(None, alias='includeOlderThreads', description='Include new replies to older parents. Use slackNext for incremental exports.')
+    include_threads: Union[bool, None] = Field(None, alias='includeThreads', description='Include Slack thread replies.')
+    all_time: Union[bool, None] = Field(None, alias='allTime', description='Export all retained Slack history. Excludes from, lastDays and continuation.')
+    last_days: Union[Annotated[int, Field(ge=1, le=90)], None] = Field(None, alias='lastDays', description='Days ending at to, or now. Defaults to 7. Use instead of from.')
+    from_: Union[str, None] = Field(None, alias='from', description='Inclusive range start.')
+    to: Union[str, None] = Field(None, alias='to', description='Exclusive range end. Defaults to now.')
+    max_items: Union[Annotated[int, Field(ge=1, le=5000)], None] = Field(None, alias='maxItems', description='Maximum rows for this call.')
+    delivery: Union[Literal['auto', 'artifact'], None] = Field(None, alias='delivery', description='Choose artifact to request a private JSONL download at any size.')
+    continuation: Union[ExportConnectedServiceDataInputContinuation, None] = Field(None, alias='continuation', description='Pass the complete object returned by a partial export unchanged.')
     cursor: Union[str, None] = Field(None, alias='cursor', description='Legacy resume input. When used, also pass the exact original from, to, and dataset. Prefer continuation.')
 
 
@@ -105,9 +127,20 @@ ExportConnectedServiceDataOutputVariant1ScopeGoogleAnalytics = TypedDict('Export
 ExportConnectedServiceDataOutputVariant1ScopeGoogleAnalytics.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+ExportConnectedServiceDataOutputVariant1ScopeSlackSlackFilter = TypedDict('ExportConnectedServiceDataOutputVariant1ScopeSlackSlackFilter', {
+    'keyword': NotRequired[Annotated[str, Field(min_length=1, max_length=300)]],
+    'mentionedUser': NotRequired[str],
+})
+ExportConnectedServiceDataOutputVariant1ScopeSlackSlackFilter.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 ExportConnectedServiceDataOutputVariant1ScopeSlack = TypedDict('ExportConnectedServiceDataOutputVariant1ScopeSlack', {
-    'channelId': Required[str],
+    'channelId': NotRequired[str],
+    'channelIds': NotRequired[Annotated[list[str], Field(min_length=1, max_length=50)]],
+    'slackConversationTypes': NotRequired[Annotated[list[Literal['public_channel', 'private_channel', 'im', 'mpim']], Field(min_length=1, max_length=4)]],
     'includeThreads': Required[bool],
+    'slackFilter': NotRequired[ExportConnectedServiceDataOutputVariant1ScopeSlackSlackFilter],
+    'includeOlderThreads': NotRequired[bool],
 })
 ExportConnectedServiceDataOutputVariant1ScopeSlack.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
@@ -177,9 +210,20 @@ ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeGoogleAnalytics
 ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeGoogleAnalytics.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlackSlackFilter = TypedDict('ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlackSlackFilter', {
+    'keyword': NotRequired[Annotated[str, Field(min_length=1, max_length=300)]],
+    'mentionedUser': NotRequired[str],
+})
+ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlackSlackFilter.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlack = TypedDict('ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlack', {
-    'channelId': Required[str],
+    'channelId': NotRequired[str],
+    'channelIds': NotRequired[Annotated[list[str], Field(min_length=1, max_length=50)]],
+    'slackConversationTypes': NotRequired[Annotated[list[Literal['public_channel', 'private_channel', 'im', 'mpim']], Field(min_length=1, max_length=4)]],
     'includeThreads': Required[bool],
+    'slackFilter': NotRequired[ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlackSlackFilter],
+    'includeOlderThreads': NotRequired[bool],
 })
 ExportConnectedServiceDataOutputVariant1ContinuationVariant1ScopeSlack.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
@@ -202,6 +246,31 @@ ExportConnectedServiceDataOutputVariant1ContinuationVariant1 = TypedDict('Export
 ExportConnectedServiceDataOutputVariant1ContinuationVariant1.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+ExportConnectedServiceDataOutputVariant1ZoomNext = TypedDict('ExportConnectedServiceDataOutputVariant1ZoomNext', {
+    'from': Required[str],
+    'dataset': Required[Literal['zoom_recordings', 'zoom_transcripts']],
+})
+ExportConnectedServiceDataOutputVariant1ZoomNext.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+ExportConnectedServiceDataOutputVariant1SlackNextSlackFilter = TypedDict('ExportConnectedServiceDataOutputVariant1SlackNextSlackFilter', {
+    'keyword': NotRequired[Annotated[str, Field(min_length=1, max_length=300)]],
+    'mentionedUser': NotRequired[str],
+})
+ExportConnectedServiceDataOutputVariant1SlackNextSlackFilter.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+ExportConnectedServiceDataOutputVariant1SlackNext = TypedDict('ExportConnectedServiceDataOutputVariant1SlackNext', {
+    'from': Required[str],
+    'channelIds': NotRequired[list[str]],
+    'slackConversationTypes': NotRequired[Annotated[list[Literal['public_channel', 'private_channel', 'im', 'mpim']], Field(min_length=1, max_length=4)]],
+    'includeThreads': Required[bool],
+    'includeOlderThreads': Required[bool],
+    'slackFilter': NotRequired[ExportConnectedServiceDataOutputVariant1SlackNextSlackFilter],
+})
+ExportConnectedServiceDataOutputVariant1SlackNext.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 class ExportConnectedServiceDataOutputVariant1(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=True)
 
@@ -218,6 +287,8 @@ class ExportConnectedServiceDataOutputVariant1(BaseModel):
     preview: Union[list[Any], None] = Field(None, alias='preview', description='')
     artifact: Union[ExportConnectedServiceDataOutputVariant1Artifact, None] = Field(None, alias='artifact', description='')
     continuation: Union[Union[ExportConnectedServiceDataOutputVariant1ContinuationVariant1, None], None] = Field(None, alias='continuation', description='')
+    zoom_next: Union[ExportConnectedServiceDataOutputVariant1ZoomNext, None] = Field(None, alias='zoomNext', description='')
+    slack_next: Union[ExportConnectedServiceDataOutputVariant1SlackNext, None] = Field(None, alias='slackNext', description='Pass these fields with the same connectionId for the next incremental Slack export. Present only after the full window completes.')
     warnings: Union[list[str], None] = Field(None, alias='warnings', description='')
     untrusted_content: Union[bool, None] = Field(None, alias='untrustedContent', description='')
     error: Union[str, None] = Field(..., alias='error', description='')

@@ -1,5 +1,9 @@
 export interface Input {
   /**
+   * Parent message timestamp for a thread reply. Requires a direct Slack connection.
+   */
+  threadTs?: string;
+  /**
    * Set true only when the person explicitly authorized sending this exact message. If omitted, a 2026-capable client may ask for confirmation.
    */
   confirmed?: boolean;
