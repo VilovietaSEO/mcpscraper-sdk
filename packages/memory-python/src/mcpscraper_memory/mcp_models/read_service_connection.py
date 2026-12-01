@@ -7,8 +7,8 @@ class ReadServiceConnectionInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
     connection_id: Annotated[str, Field(min_length=1)] = Field(..., alias='connectionId', description='A connectionId from list_service_connections.')
-    tool: Annotated[str, Field(min_length=1)] = Field(..., alias='tool', description="One of that connection's readTools (from list_service_connections). An unlisted tool name is rejected with the allowed list.")
-    args: Union[dict[str, Any], None] = Field(None, alias='args', description='Arguments for the tool, if it needs any (e.g. a channel id, a date filter).')
+    tool: Annotated[str, Field(min_length=1)] = Field(..., alias='tool', description='Exact name from the connection’s readTools.')
+    args: Union[dict[str, Any], None] = Field(None, alias='args', description='Arguments from describe_service_connection_tool.')
 
 
 ReadServiceConnectionOutputVariant1Provenance = TypedDict('ReadServiceConnectionOutputVariant1Provenance', {

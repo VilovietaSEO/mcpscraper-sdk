@@ -4,6 +4,13 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-01 — targets mcp-scraper 1.19.0
+
+### Added
+
+- Export Slack conversations by type and filter by exact user mention or keyword through the generated connected-data bindings.
+- Refresh Node, Python and CLI bindings from the MCP Scraper 1.19.0 tool contract.
+
 ## [0.75.0] - 2026-11-30 — targets mcp-scraper 1.18.0
 
 ### Added
@@ -1278,8 +1285,9 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 - Verified against mcp-scraper `main` as of commit `b04db11` ("merge mcp-memory's 74 tools into the unified MCP surface") and `mcpscraper-memory-tools@1.1.0` (confirmed exact 74/74 tool-name parity against `contracts/memory.tools.json` — no changes needed there).
 - `mcp-scraper-scheduler` (the new cron/automation worker mcp-memory's scheduling engine moved to) has no public API surface — confirmed via its own landing page copy — and is out of scope for this SDK.
 
+[0.76.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.74.0...v0.75.0
-[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.75.0...HEAD
+[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.0...HEAD
 [0.61.9]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.8...v0.61.9
 [0.61.8]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.7...v0.61.8
 [0.61.7]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.6...v0.61.7
