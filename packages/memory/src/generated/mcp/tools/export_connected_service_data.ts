@@ -4,7 +4,7 @@ export interface Input {
    */
   connectionId: string;
   /**
-   * Dataset to export. Bing auto-selects bing_webmaster_reports for cross-site reports with seven-day private snapshots and resumable export. Choose google_analytics_reports for GA4 aggregate export across selected or discovered properties. auto maps Gmail to emails, Google Calendar to calendar_events, Zoom to zoom_transcripts, Meta Marketing to meta_ads_insights, Google Search Console to search_console_performance, Resend to resend_data, and Slack to slack_channel_messages when channelId is supplied. Slack walks top-level channel history plus threaded replies server-side. Search Console walks bounded Search Analytics rows across every accessible property. Meta walks daily account, campaign, ad-set, and ad insight levels across the connected ad accounts. The Resend aggregate walks 12 practical safe collections; six core collections are also individually selectable.
+   * Dataset. Auto selects the provider default, including Slack messages when a conversation selection is supplied.
    */
   dataset?:
     | "auto"
@@ -25,7 +25,7 @@ export interface Input {
     | "resend_broadcasts"
     | "resend_templates";
   /**
-   * Bing site URLs and reports. Omit to export all accessible sites across traffic, top queries/pages, crawl and current sitemaps. Dated rows are filtered locally; provider coverage may be incomplete.
+   * Select Bing sites and reports. Omit to export all accessible sites.
    */
   bing?: {
     /**
@@ -67,7 +67,7 @@ export interface Input {
         ];
   };
   /**
-   * GA4 report query for dataset google_analytics_reports. Produces aggregate rows with quality metadata, signed resumable pagination and explicit property failure records; not raw event export.
+   * GA4 aggregate report selection and filters.
    */
   googleAnalytics?: {
     /**
@@ -124,39 +124,83 @@ export interface Input {
     };
   };
   /**
-   * Slack conversation ID to export. Required for a new slack_channel_messages export; preserved inside continuation on resume. The export never joins a channel.
+   * One Slack conversation ID. The export never joins conversations.
    */
   channelId?: string;
   /**
-   * For Slack exports, automatically fetch every threaded reply. Defaults to true.
+   * Specific Slack conversation IDs.
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  channelIds?: [string, ...string[]];
+  /**
+   * Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.
+   *
+   * @minItems 1
+   * @maxItems 4
+   */
+  slackConversationTypes?:
+    | ["public_channel" | "private_channel" | "im" | "mpim"]
+    | ["public_channel" | "private_channel" | "im" | "mpim", "public_channel" | "private_channel" | "im" | "mpim"]
+    | [
+        "public_channel" | "private_channel" | "im" | "mpim",
+        "public_channel" | "private_channel" | "im" | "mpim",
+        "public_channel" | "private_channel" | "im" | "mpim"
+      ]
+    | [
+        "public_channel" | "private_channel" | "im" | "mpim",
+        "public_channel" | "private_channel" | "im" | "mpim",
+        "public_channel" | "private_channel" | "im" | "mpim",
+        "public_channel" | "private_channel" | "im" | "mpim"
+      ];
+  /**
+   * Match literal keywords, exact @mentions, or both.
+   */
+  slackFilter?: {
+    /**
+     * Case-insensitive literal phrase in message text.
+     */
+    keyword?: string;
+    /**
+     * Use me for yourself or get a Slack user ID with lookup-user-by-email.
+     */
+    mentionedUser?: string;
+  };
+  /**
+   * Include new replies to older parents. Use slackNext for incremental exports.
+   */
+  includeOlderThreads?: boolean;
+  /**
+   * Include Slack thread replies.
    */
   includeThreads?: boolean;
   /**
-   * For Slack exports only, read all accessible channel history instead of the default seven-day range. Do not combine with from, lastDays, or continuation.
+   * Export all retained Slack history. Excludes from, lastDays and continuation.
    */
   allTime?: boolean;
   /**
-   * Relative range ending at to (or now). Defaults to 7 when from is omitted. Do not pass together with from. Slack all-time exports use allTime instead.
+   * Days ending at to, or now. Defaults to 7. Use instead of from.
    */
   lastDays?: number;
   /**
-   * Inclusive RFC3339 range start. Use instead of lastDays.
+   * Inclusive range start.
    */
   from?: string;
   /**
-   * Exclusive RFC3339 range end. Defaults to now.
+   * Exclusive range end. Defaults to now.
    */
   to?: string;
   /**
-   * Maximum records to include in this export invocation. Pagination and detail retrieval happen server-side.
+   * Maximum rows for this call.
    */
   maxItems?: number;
   /**
-   * auto returns small results inline and stores larger results in private Blob. artifact always creates a private downloadable JSONL artifact.
+   * Choose artifact to request a private JSONL download at any size.
    */
   delivery?: "auto" | "artifact";
   /**
-   * Preferred resume input. Pass the entire continuation object returned by a prior partial export unchanged; it preserves the exact original range and dataset.
+   * Pass the complete object returned by a partial export unchanged.
    */
   continuation?: {
     /**
@@ -301,11 +345,55 @@ export interface Input {
         /**
          * Slack channel identifier returned by the connected service.
          */
-        channelId: string;
+        channelId?: string;
+        /**
+         * Original ordered Slack conversation IDs.
+         *
+         * @minItems 1
+         * @maxItems 50
+         */
+        channelIds?: [string, ...string[]];
+        /**
+         * Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.
+         *
+         * @minItems 1
+         * @maxItems 4
+         */
+        slackConversationTypes?:
+          | ["public_channel" | "private_channel" | "im" | "mpim"]
+          | ["public_channel" | "private_channel" | "im" | "mpim", "public_channel" | "private_channel" | "im" | "mpim"]
+          | [
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim"
+            ]
+          | [
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim"
+            ];
         /**
          * When true, include Slack thread replies with channel history.
          */
         includeThreads: boolean;
+        /**
+         * Match literal keywords, exact @mentions, or both.
+         */
+        slackFilter?: {
+          /**
+           * Case-insensitive literal phrase in message text.
+           */
+          keyword?: string;
+          /**
+           * Use me for yourself or get a Slack user ID with lookup-user-by-email.
+           */
+          mentionedUser?: string;
+        };
+        /**
+         * Original setting for new replies to older parent messages.
+         */
+        includeOlderThreads?: boolean;
       };
     };
   };
@@ -443,8 +531,55 @@ export type Output =
           };
         };
         slack?: {
-          channelId: string;
+          channelId?: string;
+          /**
+           * Original ordered Slack conversation IDs.
+           *
+           * @minItems 1
+           * @maxItems 50
+           */
+          channelIds?: [string, ...string[]];
+          /**
+           * Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.
+           *
+           * @minItems 1
+           * @maxItems 4
+           */
+          slackConversationTypes?:
+            | ["public_channel" | "private_channel" | "im" | "mpim"]
+            | [
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim"
+              ]
+            | [
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim"
+              ]
+            | [
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim",
+                "public_channel" | "private_channel" | "im" | "mpim"
+              ];
           includeThreads: boolean;
+          /**
+           * Match literal keywords, exact @mentions, or both.
+           */
+          slackFilter?: {
+            /**
+             * Case-insensitive literal phrase in message text.
+             */
+            keyword?: string;
+            /**
+             * Use me for yourself or get a Slack user ID with lookup-user-by-email.
+             */
+            mentionedUser?: string;
+          };
+          /**
+           * Original setting for new replies to older parent messages.
+           */
+          includeOlderThreads?: boolean;
         };
       };
       counts?: {
@@ -598,11 +733,104 @@ export type Output =
             };
           };
           slack?: {
-            channelId: string;
+            channelId?: string;
+            /**
+             * Original ordered Slack conversation IDs.
+             *
+             * @minItems 1
+             * @maxItems 50
+             */
+            channelIds?: [string, ...string[]];
+            /**
+             * Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.
+             *
+             * @minItems 1
+             * @maxItems 4
+             */
+            slackConversationTypes?:
+              | ["public_channel" | "private_channel" | "im" | "mpim"]
+              | [
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim"
+                ]
+              | [
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim"
+                ]
+              | [
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim",
+                  "public_channel" | "private_channel" | "im" | "mpim"
+                ];
             includeThreads: boolean;
+            /**
+             * Match literal keywords, exact @mentions, or both.
+             */
+            slackFilter?: {
+              /**
+               * Case-insensitive literal phrase in message text.
+               */
+              keyword?: string;
+              /**
+               * Use me for yourself or get a Slack user ID with lookup-user-by-email.
+               */
+              mentionedUser?: string;
+            };
+            /**
+             * Original setting for new replies to older parent messages.
+             */
+            includeOlderThreads?: boolean;
           };
         };
       } | null;
+      zoomNext?: {
+        from: string;
+        dataset: "zoom_recordings" | "zoom_transcripts";
+      };
+      /**
+       * Pass these fields with the same connectionId for the next incremental Slack export. Present only after the full window completes.
+       */
+      slackNext?: {
+        from: string;
+        channelIds?: string[];
+        /**
+         * Discover and export Slack types. im means DMs. mpim means group DMs. Use instead of IDs.
+         *
+         * @minItems 1
+         * @maxItems 4
+         */
+        slackConversationTypes?:
+          | ["public_channel" | "private_channel" | "im" | "mpim"]
+          | ["public_channel" | "private_channel" | "im" | "mpim", "public_channel" | "private_channel" | "im" | "mpim"]
+          | [
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim"
+            ]
+          | [
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim",
+              "public_channel" | "private_channel" | "im" | "mpim"
+            ];
+        includeThreads: boolean;
+        includeOlderThreads: boolean;
+        /**
+         * Match literal keywords, exact @mentions, or both.
+         */
+        slackFilter?: {
+          /**
+           * Case-insensitive literal phrase in message text.
+           */
+          keyword?: string;
+          /**
+           * Use me for yourself or get a Slack user ID with lookup-user-by-email.
+           */
+          mentionedUser?: string;
+        };
+      };
       warnings?: string[];
       untrustedContent?: boolean;
       error: string | null;

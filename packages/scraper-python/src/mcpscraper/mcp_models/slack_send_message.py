@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 class SlackSendMessageInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
+    thread_ts: Union[str, None] = Field(None, alias='threadTs', description='Parent message timestamp for a thread reply. Requires a direct Slack connection.')
     confirmed: Union[bool, None] = Field(None, alias='confirmed', description='Set true only when the person explicitly authorized sending this exact message. If omitted, a 2026-capable client may ask for confirmation.')
     idempotency_key: Annotated[str, Field(min_length=8, max_length=200)] = Field(..., alias='idempotencyKey', description='Required stable key for this intended message. Reuse it only when retrying the same send after a lost response.')
     connection_id: Annotated[str, Field(min_length=1)] = Field(..., alias='connectionId', description='A Slack connectionId from list_service_connections, with actionsEnabled true.')
