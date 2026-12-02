@@ -4,6 +4,12 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [0.76.1] - 2026-12-01 — targets mcp-scraper 1.19.1
+
+### Changed
+
+- Update Slack send and reply guidance in Node, Python, and CLI. An explicitly requested send on an action-enabled connection can omit confirmation. Thread replies use the parent timestamp, and mentions use verified Slack user IDs.
+
 ## [0.76.0] - 2026-12-01 — targets mcp-scraper 1.19.0
 
 ### Added
@@ -1287,7 +1293,8 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 
 [0.76.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.74.0...v0.75.0
-[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.0...HEAD
+[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.1...HEAD
+[0.76.1]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.0...v0.76.1
 [0.61.9]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.8...v0.61.9
 [0.61.8]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.7...v0.61.8
 [0.61.7]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.6...v0.61.7

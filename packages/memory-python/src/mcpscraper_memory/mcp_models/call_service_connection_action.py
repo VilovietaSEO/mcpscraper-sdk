@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 class CallServiceConnectionActionInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
-    confirmed: Union[bool, None] = Field(None, alias='confirmed', description='Set true only when the person explicitly authorized this exact external action. If omitted, a 2026-capable client may ask for confirmation through MCP multi-round input.')
+    confirmed: Union[bool, None] = Field(None, alias='confirmed', description='Set true only when the person explicitly authorized this exact external action. Omit for a direct Slack send requested by the person. Other actions may request confirmation through MCP.')
     idempotency_key: Annotated[str, Field(min_length=8, max_length=200)] = Field(..., alias='idempotencyKey', description='Required stable key for this intended external action. Reuse it only to retry the same action after a lost response; use a new key for a new action.')
     connection_id: Annotated[str, Field(min_length=1)] = Field(..., alias='connectionId', description='A connectionId from list_service_connections with actionsEnabled true.')
     tool: Annotated[str, Field(min_length=1)] = Field(..., alias='tool', description="One exact tool name from that connection's actionTools. Arbitrary provider action names and adminBlockedTools are rejected server-side.")
