@@ -12397,12 +12397,12 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "call_service_connection_action",
     "category": "connections",
     "title": "Run Connected Service Action",
-    "description": "Use Slack or Zoom preview-bulk-write through read_service_connection before apply-bulk-write. Preserve the approved batch and idempotency key on resume. Run one explicitly allowlisted write on a tenant-owned OAuth or remote MCP connection. For Google Business Profile, use this to publish posts, reply to reviews, or update managed listings. Confirm the exact listing and change using this tool’s top-level confirmation. For metered providers, call credits_info for rates. For Gmail send-message, use gmail_send_message instead and never construct raw MIME or base64. For other providers, first call list_service_connections, use a connection with actionsEnabled true, describe the exact actionTools entry to obtain its live schema, and supply only that action's arguments. The server rejects arbitrary action names, inactive or foreign connections, disabled actions, and every adminBlockedTools entry. This can include Google Drive folder creation or file copies, Resend delivery, and GitHub mutations only when those exact actions are live and approved. Sends, deletes, merges, workflow execution, and content changes are high impact.",
+    "description": "Use Slack or Zoom preview-bulk-write through read_service_connection before apply-bulk-write. Preserve the approved batch and idempotency key on resume. Run an allowlisted write on a tenant-owned OAuth or remote MCP connection. For Google Business Profile, use this to publish posts, reply to reviews, or update managed listings. Confirm the exact listing and change using this tool’s top-level confirmation. For metered providers, call credits_info for rates. Use slack_send_message for a single Slack message or thread reply. For Gmail send-message, use gmail_send_message instead and never construct raw MIME or base64. For other providers, first call list_service_connections, use a connection with actionsEnabled true, describe the exact actionTools entry to obtain its live schema, and supply only that action's arguments. The server rejects arbitrary action names, inactive or foreign connections, disabled actions, and every adminBlockedTools entry. This can include Google Drive folder creation or file copies, Resend delivery, and GitHub mutations only when those exact actions are live and approved. Sends, deletes, merges, workflow execution, and content changes are high impact.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "confirmed": {
-          "description": "Set true only when the person explicitly authorized this exact external action. If omitted, a 2026-capable client may ask for confirmation through MCP multi-round input.",
+          "description": "Set true only when the person explicitly authorized this exact external action. Omit for a direct Slack send requested by the person. Other actions may request confirmation through MCP.",
           "type": "boolean"
         },
         "idempotencyKey": {
@@ -32631,17 +32631,17 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "slack_send_message",
     "category": "connections",
     "title": "Send Slack Message",
-    "description": "Send a message to a Slack channel through a connected, action-enabled Slack connection. Requires a connectionId from list_service_connections with actionsEnabled true; the person must have explicitly turned actions on for that connection.",
+    "description": "Post a Slack message or reply when the person asks you to send it. Keep drafts in chat. Use an action-enabled connection from list_service_connections and verify the workspace, conversation, and parent message for a thread reply. For @mentions, resolve the person’s ID in that workspace and check channel membership. Clarify any missing or ambiguous destination or recipient.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "threadTs": {
-          "description": "Parent message timestamp for a thread reply. Requires a direct Slack connection.",
+          "description": "For a thread reply, use its parent message timestamp from a direct Slack connection in the selected conversation.",
           "type": "string",
           "pattern": "^\\d{1,20}(?:\\.\\d{1,9})?$"
         },
         "confirmed": {
-          "description": "Set true only when the person explicitly authorized sending this exact message. If omitted, a 2026-capable client may ask for confirmation.",
+          "description": "Optional compatibility field. Omit when the person asked to send the message. Set false to decline sending.",
           "type": "boolean"
         },
         "idempotencyKey": {
@@ -32664,7 +32664,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
           "type": "string",
           "minLength": 1,
           "maxLength": 4000,
-          "description": "Message text to send."
+          "description": "Message text to send. Format individual mentions as <@USER_ID> using verified Slack user IDs from this workspace."
         }
       },
       "required": [

@@ -151,3 +151,5 @@ Bing Webmaster Tools supports read-only reports and private cross-site exports. 
 This release targets MCP Scraper 1.17.0 and its 468-tool contract. Use the shared service-connection tools to read Outlook messages, download supported file attachments and export message bodies. Each connected mailbox includes its verified email. Mail changes require actions to be enabled for that account. Organization policies may require administrator consent. See the [Outlook guide](https://mcpscraper.dev/docs#outlook-mail) and [release changes](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/v0.75.0/CHANGELOG.md).
 
 Release notes for these connection bindings are in the [SDK changelog](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/main/CHANGELOG.md#0750---2026-11-30--targets-mcp-scraper-1180).
+
+For the Slack send and thread-reply changes in this version, see the [SDK 0.76.1 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.76.1).

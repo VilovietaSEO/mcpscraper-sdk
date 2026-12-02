@@ -1,6 +1,6 @@
 export interface Input {
   /**
-   * Set true only when the person explicitly authorized this exact external action. If omitted, a 2026-capable client may ask for confirmation through MCP multi-round input.
+   * Set true only when the person explicitly authorized this exact external action. Omit for a direct Slack send requested by the person. Other actions may request confirmation through MCP.
    */
   confirmed?: boolean;
   /**

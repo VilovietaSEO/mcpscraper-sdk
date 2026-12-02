@@ -1,10 +1,10 @@
 export interface Input {
   /**
-   * Parent message timestamp for a thread reply. Requires a direct Slack connection.
+   * For a thread reply, use its parent message timestamp from a direct Slack connection in the selected conversation.
    */
   threadTs?: string;
   /**
-   * Set true only when the person explicitly authorized sending this exact message. If omitted, a 2026-capable client may ask for confirmation.
+   * Optional compatibility field. Omit when the person asked to send the message. Set false to decline sending.
    */
   confirmed?: boolean;
   /**
@@ -20,7 +20,7 @@ export interface Input {
    */
   channel: string;
   /**
-   * Message text to send.
+   * Message text to send. Format individual mentions as <@USER_ID> using verified Slack user IDs from this workspace.
    */
   text: string;
 }
