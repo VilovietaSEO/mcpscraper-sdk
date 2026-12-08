@@ -4,6 +4,14 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+### Added
+
+- Use the Vault search depth option and read verified note passages, revisions, and recorded connections from the Node, Python, and CLI bindings.
+
+### Changed
+
+- Refresh the technical SEO audit description from MCP Scraper 1.19.2 alongside the Vault search contract.
+
 ## [0.76.1] - 2026-12-01 — targets mcp-scraper 1.19.1
 
 ### Changed

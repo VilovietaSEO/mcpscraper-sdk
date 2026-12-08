@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18T17:53:07.230Z",
+  "generatedAt": "2026-12-08T09:42:30.517Z",
   "protocol": {
     "transport": "JSON-RPC 2.0 over HTTPS",
     "endpoint": "https://memory.mcpscraper.dev/mcp",
@@ -61455,7 +61455,7 @@
     },
     {
       "name": "searchTool",
-      "description": "Required first tool whenever the user wants to find, recall, understand, or connect Memory content without an exact vault+path. Do not call list-vaults or memory-list first. Hybrid Smart RAG combines 2-4 semantic query variants with exact vault/tag/date/kind/type/metadata matches, expands one bounded graph hop, then reranks. Results are ranked excerpts, never complete notes: deduplicate by vault/path and call memory-get on strong candidates before answering, summarizing, editing, linking, or writing. Use memory-list only for an explicit exhaustive inventory, memory-suggest for title-only lookup, and memory-export only for an explicit full-vault dump. Before tagging or writing, also inspect list-memory-tags.",
+      "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, title, headings, tags, semantic meaning, and recorded links. Returns ranked matches, current note passages with revisions, and verified connections. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
       "category": "memory",
       "inputSchema": {
         "type": "object",
@@ -61475,7 +61475,16 @@
           "query": {
             "type": "string",
             "minLength": 1,
-            "description": "A focused semantic reformulation of the request."
+            "description": "A focused search query with any distinctive names or wording."
+          },
+          "depth": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "standard",
+              "deep"
+            ],
+            "description": "Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep."
           },
           "userMessage": {
             "type": "string",
@@ -61726,7 +61735,10 @@
                           "semantic",
                           "tag",
                           "metadata",
-                          "graph"
+                          "graph",
+                          "path",
+                          "heading",
+                          "lexical"
                         ]
                       }
                     },
@@ -61754,6 +61766,139 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "semanticUnavailable": {
+                "type": "boolean"
+              },
+              "omittedResults": {
+                "type": "number"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "vault": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "shareId": {
+                          "type": "string"
+                        },
+                        "relevance": {
+                          "type": "string",
+                          "enum": [
+                            "exact_anchor",
+                            "recorded_connection",
+                            "search_match"
+                          ],
+                          "description": "Whether this is the exact match, a note connected by a returned recorded link, or a search result without a verified link."
+                        }
+                      },
+                      "required": [
+                        "vault",
+                        "path",
+                        "title",
+                        "revision",
+                        "updatedAt",
+                        "kind",
+                        "origin",
+                        "text",
+                        "truncated",
+                        "relevance"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "connections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "vault": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "vault",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "target": {
+                          "type": "object",
+                          "properties": {
+                            "vault": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "vault",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "relationship": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "target",
+                        "relationship"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "omittedNotes": {
+                    "type": "number"
+                  },
+                  "omittedConnections": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "notes",
+                  "connections",
+                  "omittedNotes",
+                  "omittedConnections"
+                ],
+                "additionalProperties": false
               },
               "error": {
                 "type": "string"

@@ -7,7 +7,8 @@ class MemorySearchInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
     vault: Union[str, None] = Field(None, alias='vault', description='Exact logical vault handle to search. Omit to search every entitled vault.')
-    query: Annotated[str, Field(min_length=1)] = Field(..., alias='query', description='A focused semantic reformulation of the request.')
+    query: Annotated[str, Field(min_length=1)] = Field(..., alias='query', description='A focused search query with any distinctive names or wording.')
+    depth: Union[Literal['quick', 'standard', 'deep'], None] = Field(None, alias='depth', description='Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.')
     user_message: Union[str, None] = Field(None, alias='userMessage', description='Original human wording. Used as a distinct query variant when useful and logged for quality review.')
     queries: Union[Annotated[list[Annotated[str, Field(min_length=1)]], Field(min_length=2, max_length=4)], None] = Field(None, alias='queries', description='Caller-provided focused query variants. The planner deduplicates these with query, original wording, and tag/entity terms.')
     entities: Union[Annotated[list[Annotated[str, Field(min_length=1)]], Field(max_length=20)], None] = Field(None, alias='entities', description='Named entities or exact terms used to form a focused query variant.')
@@ -57,11 +58,58 @@ MemorySearchOutputVariant1ResultsItem = TypedDict('MemorySearchOutputVariant1Res
     'vault': NotRequired[str],
     'sharedBy': NotRequired[str],
     'shareId': NotRequired[str],
-    'matchChannels': Required[list[Literal['semantic', 'tag', 'metadata', 'graph']]],
+    'matchChannels': Required[list[Literal['semantic', 'tag', 'metadata', 'graph', 'path', 'heading', 'lexical']]],
     'matchedQueries': Required[list[str]],
     'graphFrom': Required[list[str]],
 })
 MemorySearchOutputVariant1ResultsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1EvidenceNotesItem = TypedDict('MemorySearchOutputVariant1EvidenceNotesItem', {
+    'vault': Required[str],
+    'path': Required[str],
+    'title': Required[str],
+    'revision': Required[Union[float, int]],
+    'updatedAt': Required[str],
+    'kind': Required[str],
+    'origin': Required[str],
+    'text': Required[str],
+    'truncated': Required[bool],
+    'shareId': NotRequired[str],
+    'relevance': Required[Literal['exact_anchor', 'recorded_connection', 'search_match']],
+})
+MemorySearchOutputVariant1EvidenceNotesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1EvidenceConnectionsItemSource = TypedDict('MemorySearchOutputVariant1EvidenceConnectionsItemSource', {
+    'vault': Required[str],
+    'path': Required[str],
+})
+MemorySearchOutputVariant1EvidenceConnectionsItemSource.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1EvidenceConnectionsItemTarget = TypedDict('MemorySearchOutputVariant1EvidenceConnectionsItemTarget', {
+    'vault': Required[str],
+    'path': Required[str],
+})
+MemorySearchOutputVariant1EvidenceConnectionsItemTarget.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1EvidenceConnectionsItem = TypedDict('MemorySearchOutputVariant1EvidenceConnectionsItem', {
+    'source': Required[MemorySearchOutputVariant1EvidenceConnectionsItemSource],
+    'target': Required[MemorySearchOutputVariant1EvidenceConnectionsItemTarget],
+    'relationship': Required[str],
+})
+MemorySearchOutputVariant1EvidenceConnectionsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1Evidence = TypedDict('MemorySearchOutputVariant1Evidence', {
+    'notes': Required[list[MemorySearchOutputVariant1EvidenceNotesItem]],
+    'connections': Required[list[MemorySearchOutputVariant1EvidenceConnectionsItem]],
+    'omittedNotes': Required[Union[float, int]],
+    'omittedConnections': Required[Union[float, int]],
+})
+MemorySearchOutputVariant1Evidence.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
 class MemorySearchOutputVariant1(BaseModel):
@@ -73,6 +121,9 @@ class MemorySearchOutputVariant1(BaseModel):
     planner: Union[MemorySearchOutputVariant1Planner, None] = Field(None, alias='planner', description='')
     rerank: Union[MemorySearchOutputVariant1Rerank, None] = Field(None, alias='rerank', description='')
     results: Union[list[MemorySearchOutputVariant1ResultsItem], None] = Field(None, alias='results', description='')
+    semantic_unavailable: Union[bool, None] = Field(None, alias='semanticUnavailable', description='')
+    omitted_results: Union[Union[float, int], None] = Field(None, alias='omittedResults', description='')
+    evidence: Union[MemorySearchOutputVariant1Evidence, None] = Field(None, alias='evidence', description='')
     error: Union[str, None] = Field(None, alias='error', description='')
 
 

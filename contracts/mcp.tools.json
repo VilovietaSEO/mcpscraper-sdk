@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedFrom": "mcp-scraper 1.19.1 dist/bin/mcp-stdio-server.js",
-  "sourceContractSha256": "27898640fe4627b7b86e80351125c76169a0e8d8be0cff047833fd9d82666dbe",
+  "generatedFrom": "mcp-scraper 1.19.2 dist/bin/mcp-stdio-server.js",
+  "sourceContractSha256": "818aba765d4358ab93f76ac7d4726b7ed8411056d3869d2c66698104a09b88e7",
   "toolCount": 468,
   "tools": [
     {
@@ -55989,10 +55989,10 @@
             "minLength": 1
           },
           "maxPages": {
-            "description": "Maximum pages to crawl and audit. MCP audits always run as durable background exports and return a jobId; poll check_site_export for the hosted audit ZIP.",
+            "description": "Audit up to 15,000 pages in one job. Link and duplicate findings use the combined crawl. Poll check_site_export for the ZIP with all affected URLs.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 10000
+            "maximum": 15000
           },
           "continueJobId": {
             "description": "Continue a large site from an earlier audit: pass the continueJobId reported by check_site_export. Audits the next part of the pages that job found but did not fetch, skips pages already collected, and is charged separately. Use the same url as the earlier job.",
@@ -190763,7 +190763,7 @@
     {
       "name": "memory-search",
       "title": "Hybrid Smart RAG Memory Search",
-      "description": "Required first tool whenever the user wants to find, recall, understand, or connect Memory content without an exact vault+path. Do not call list-vaults or memory-list first. Hybrid Smart RAG combines 2-4 semantic query variants with exact vault/tag/date/kind/type/metadata matches, expands one bounded graph hop, then reranks. Results are ranked excerpts, never complete notes: deduplicate by vault/path and call memory-get on strong candidates before answering, summarizing, editing, linking, or writing. Use memory-list only for an explicit exhaustive inventory, memory-suggest for title-only lookup, and memory-export only for an explicit full-vault dump. Before tagging or writing, also inspect list-memory-tags.",
+      "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, title, headings, tags, semantic meaning, and recorded links. Returns ranked matches, current note passages with revisions, and verified connections. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
       "category": "memory",
       "methodName": "search",
       "inputSchema": {
@@ -190776,7 +190776,16 @@
           "query": {
             "type": "string",
             "minLength": 1,
-            "description": "A focused semantic reformulation of the request."
+            "description": "A focused search query with any distinctive names or wording."
+          },
+          "depth": {
+            "description": "Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.",
+            "type": "string",
+            "enum": [
+              "quick",
+              "standard",
+              "deep"
+            ]
           },
           "userMessage": {
             "description": "Original human wording. Used as a distinct query variant when useful and logged for quality review.",
@@ -191034,7 +191043,10 @@
                           "semantic",
                           "tag",
                           "metadata",
-                          "graph"
+                          "graph",
+                          "path",
+                          "heading",
+                          "lexical"
                         ]
                       }
                     },
@@ -191062,6 +191074,139 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "semanticUnavailable": {
+                "type": "boolean"
+              },
+              "omittedResults": {
+                "type": "number"
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "vault": {
+                          "type": "string"
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "number"
+                        },
+                        "updatedAt": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "origin": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "shareId": {
+                          "type": "string"
+                        },
+                        "relevance": {
+                          "type": "string",
+                          "enum": [
+                            "exact_anchor",
+                            "recorded_connection",
+                            "search_match"
+                          ],
+                          "description": "Whether this is the exact match, a note connected by a returned recorded link, or a search result without a verified link."
+                        }
+                      },
+                      "required": [
+                        "vault",
+                        "path",
+                        "title",
+                        "revision",
+                        "updatedAt",
+                        "kind",
+                        "origin",
+                        "text",
+                        "truncated",
+                        "relevance"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "connections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "vault": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "vault",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "target": {
+                          "type": "object",
+                          "properties": {
+                            "vault": {
+                              "type": "string"
+                            },
+                            "path": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "vault",
+                            "path"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "relationship": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "target",
+                        "relationship"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "omittedNotes": {
+                    "type": "number"
+                  },
+                  "omittedConnections": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "notes",
+                  "connections",
+                  "omittedNotes",
+                  "omittedConnections"
+                ],
+                "additionalProperties": false
               },
               "error": {
                 "type": "string"

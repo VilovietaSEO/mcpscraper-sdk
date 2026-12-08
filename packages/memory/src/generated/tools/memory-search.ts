@@ -12,9 +12,13 @@ export interface Input {
    */
   vault?: string;
   /**
-   * A focused semantic reformulation of the request.
+   * A focused search query with any distinctive names or wording.
    */
   query: string;
+  /**
+   * Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.
+   */
+  depth?: "quick" | "standard" | "deep";
   /**
    * Original human wording. Used as a distinct query variant when useful and logged for quality review.
    */
@@ -390,9 +394,42 @@ export interface Output {
     vault?: string;
     sharedBy?: string;
     shareId?: string;
-    matchChannels: ("semantic" | "tag" | "metadata" | "graph")[];
+    matchChannels: ("semantic" | "tag" | "metadata" | "graph" | "path" | "heading" | "lexical")[];
     matchedQueries: string[];
     graphFrom: string[];
   }[];
+  semanticUnavailable?: boolean;
+  omittedResults?: number;
+  evidence?: {
+    notes: {
+      vault: string;
+      path: string;
+      title: string;
+      revision: number;
+      updatedAt: string;
+      kind: string;
+      origin: string;
+      text: string;
+      truncated: boolean;
+      shareId?: string;
+      /**
+       * Whether this is the exact match, a note connected by a returned recorded link, or a search result without a verified link.
+       */
+      relevance: "exact_anchor" | "recorded_connection" | "search_match";
+    }[];
+    connections: {
+      source: {
+        vault: string;
+        path: string;
+      };
+      target: {
+        vault: string;
+        path: string;
+      };
+      relationship: string;
+    }[];
+    omittedNotes: number;
+    omittedConnections: number;
+  };
   error?: string;
 }

@@ -4,7 +4,7 @@ export interface Input {
    */
   url: string;
   /**
-   * Maximum pages to crawl and audit. MCP audits always run as durable background exports and return a jobId; poll check_site_export for the hosted audit ZIP.
+   * Audit up to 15,000 pages in one job. Link and duplicate findings use the combined crawl. Poll check_site_export for the ZIP with all affected URLs.
    */
   maxPages?: number;
   /**
