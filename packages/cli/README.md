@@ -214,4 +214,4 @@ This release targets MCP Scraper 1.17.0 and its 468-tool contract. Use the share
 
 Release notes for these connection bindings are in the [SDK changelog](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/main/CHANGELOG.md#0750---2026-11-30--targets-mcp-scraper-1180).
 
-For the Slack send and thread-reply changes in this version, see the [SDK 0.76.1 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.76.1).
+For updated Vault search options and result types, see the [SDK 0.77.0 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.77.0).

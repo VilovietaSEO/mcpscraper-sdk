@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedFrom": "mcp-scraper 1.19.2 dist/bin/mcp-stdio-server.js",
+  "generatedFrom": "mcp-scraper 1.20.0 dist/bin/mcp-stdio-server.js",
   "sourceContractSha256": "818aba765d4358ab93f76ac7d4726b7ed8411056d3869d2c66698104a09b88e7",
   "toolCount": 12,
   "tools": [

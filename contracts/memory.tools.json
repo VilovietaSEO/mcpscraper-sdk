@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T09:42:30.517Z",
+  "generatedAt": "2026-12-08T16:04:09.935Z",
   "protocol": {
     "transport": "JSON-RPC 2.0 over HTTPS",
     "endpoint": "https://memory.mcpscraper.dev/mcp",
@@ -19,10 +19,10 @@
       "note": "Returns the runtime tool list for source-to-live drift verification."
     }
   },
-  "generatedFrom": "mcp-memory 2.2.0 apps/memory/src/mcp/memory-server.ts (130 registered tools)",
+  "generatedFrom": "mcp-memory 2.3.0 apps/memory/src/mcp/memory-server.ts (130 registered tools)",
   "serverInfo": {
     "name": "mcp-memory",
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   "toolCount": 130,
   "tools": [
