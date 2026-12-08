@@ -4,6 +4,16 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-08 — targets mcp-scraper 1.20.0
+
+### Added
+
+- Use the Vault search depth option and read verified note passages, revisions, and recorded connections from the Node, Python, and CLI bindings.
+
+### Changed
+
+- Refresh the technical SEO audit description from MCP Scraper 1.19.2 alongside the Vault search contract.
+
 ## [0.76.1] - 2026-12-01 — targets mcp-scraper 1.19.1
 
 ### Changed
@@ -1293,7 +1303,7 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 
 [0.76.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.74.0...v0.75.0
-[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.1...HEAD
+[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.77.0...HEAD
 [0.76.1]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.0...v0.76.1
 [0.61.9]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.8...v0.61.9
 [0.61.8]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.7...v0.61.8
@@ -1348,3 +1358,4 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 [0.73.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.72.0...v0.73.0
 [0.71.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.69.0...v0.70.0
+[0.77.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.1...v0.77.0

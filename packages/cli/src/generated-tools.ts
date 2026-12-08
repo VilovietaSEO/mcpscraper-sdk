@@ -11064,10 +11064,10 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
           "minLength": 1
         },
         "maxPages": {
-          "description": "Maximum pages to crawl and audit. MCP audits always run as durable background exports and return a jobId; poll check_site_export for the hosted audit ZIP.",
+          "description": "Audit up to 15,000 pages in one job. Link and duplicate findings use the combined crawl. Poll check_site_export for the ZIP with all affected URLs.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 10000
+          "maximum": 15000
         },
         "continueJobId": {
           "description": "Continue a large site from an earlier audit: pass the continueJobId reported by check_site_export. Audits the next part of the pages that job found but did not fetch, skips pages already collected, and is charged separately. Use the same url as the earlier job.",
@@ -30117,7 +30117,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "memory-search",
     "category": "memory",
     "title": "Hybrid Smart RAG Memory Search",
-    "description": "Required first tool whenever the user wants to find, recall, understand, or connect Memory content without an exact vault+path. Do not call list-vaults or memory-list first. Hybrid Smart RAG combines 2-4 semantic query variants with exact vault/tag/date/kind/type/metadata matches, expands one bounded graph hop, then reranks. Results are ranked excerpts, never complete notes: deduplicate by vault/path and call memory-get on strong candidates before answering, summarizing, editing, linking, or writing. Use memory-list only for an explicit exhaustive inventory, memory-suggest for title-only lookup, and memory-export only for an explicit full-vault dump. Before tagging or writing, also inspect list-memory-tags.",
+    "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, title, headings, tags, semantic meaning, and recorded links. Returns ranked matches, current note passages with revisions, and verified connections. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -30128,7 +30128,16 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         "query": {
           "type": "string",
           "minLength": 1,
-          "description": "A focused semantic reformulation of the request."
+          "description": "A focused search query with any distinctive names or wording."
+        },
+        "depth": {
+          "description": "Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.",
+          "type": "string",
+          "enum": [
+            "quick",
+            "standard",
+            "deep"
+          ]
         },
         "userMessage": {
           "description": "Original human wording. Used as a distinct query variant when useful and logged for quality review.",
