@@ -4,6 +4,12 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [Memory Python 0.72.1] - 2026-12-08
+
+### Fixed
+
+- Send the hosted MCP protocol version from the documented Python `MemoryClient` so Vault searches and other Memory calls reach production.
+
 ## [0.77.0] - 2026-12-08 — targets mcp-scraper 1.20.0
 
 ### Added
@@ -1359,3 +1365,4 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 [0.71.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.69.0...v0.70.0
 [0.77.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.1...v0.77.0
+[Memory Python 0.72.1]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.77.0...memory-python-v0.72.1

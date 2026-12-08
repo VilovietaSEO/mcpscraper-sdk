@@ -6,7 +6,7 @@ import requests
 
 from .errors import MemoryApiError
 from .client_attribution import ClientAttribution, ResponseCallback, client_attribution_headers, notify_response
-from .mcp_client import McpToolError, _parse_json_rpc_response
+from .mcp_client import McpToolError, _mcp_request_parts, _parse_json_rpc_response
 from ._generated_client import (
     AccessNamespace,
     CaptureNamespace,
@@ -75,20 +75,19 @@ class MemoryClient:
                 "Legacy Memory key issuance and scope mutation are retired; use "
                 "MCP_SCRAPER_API_KEY with https://mcpscraper.dev/mcp."
             )
+        payload, routing_headers = _mcp_request_parts(
+            "tools/call", next(self._rpc_id), {"name": unified_name, "arguments": arguments},
+        )
         response = self._session.post(
             self._base_url,
             headers={
                 **self._client_headers,
+                **routing_headers,
                 "content-type": "application/json",
                 "accept": "application/json, text/event-stream",
                 "x-api-key": self._api_key,
             },
-            json={
-                "jsonrpc": "2.0",
-                "id": next(self._rpc_id),
-                "method": "tools/call",
-                "params": {"name": unified_name, "arguments": arguments},
-            },
+            json=payload,
         )
 
         request_id = response.headers.get("x-mcp-request-id")

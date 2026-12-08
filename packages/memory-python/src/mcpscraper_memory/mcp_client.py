@@ -12,6 +12,33 @@ from ._mcp_generated_client import GeneratedMcpToolsClient
 from .client_attribution import ClientAttribution, ResponseCallback, client_attribution_headers, notify_response
 
 
+_MCP_PROTOCOL_VERSION = "2026-07-28"
+
+
+def _mcp_request_parts(
+    method: str, request_id: int, params: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, str]]:
+    payload = {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "method": method,
+        "params": {
+            **params,
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": _MCP_PROTOCOL_VERSION,
+                "io.modelcontextprotocol/clientCapabilities": {},
+                "io.modelcontextprotocol/clientInfo": {"name": "mcpscraper-python", "version": "1"},
+            },
+        },
+    }
+    headers = {"mcp-protocol-version": _MCP_PROTOCOL_VERSION, "mcp-method": method}
+    name = params.get("name")
+    if isinstance(name, str):
+        plain = bool(name) and name == name.strip() and all(32 <= ord(c) <= 126 for c in name) and not name.startswith("=?base64?")
+        headers["mcp-name"] = name if plain else "=?base64?" + base64.b64encode(name.encode("utf-8")).decode("ascii") + "?="
+    return payload, headers
+
+
 class McpToolError(RuntimeError):
     def __init__(
         self,
@@ -91,17 +118,7 @@ class McpToolsClient(GeneratedMcpToolsClient):
         return result
 
     def _request_with_receipt(self, method: str, params: dict[str, Any] | None = None) -> tuple[Any, str | None]:
-        payload: dict[str, Any] = {
-            "jsonrpc": "2.0",
-            "id": next(self._rpc_id),
-            "method": method,
-        }
-        payload["params"] = {**(params or {}), "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "mcpscraper-python", "version": "1"}}}
-        name = (params or {}).get("name")
-        routing_headers = {"mcp-protocol-version": "2026-07-28", "mcp-method": method}
-        if isinstance(name, str):
-            plain = bool(name) and name == name.strip() and all(32 <= ord(c) <= 126 for c in name) and not name.startswith("=?base64?")
-            routing_headers["mcp-name"] = name if plain else "=?base64?" + base64.b64encode(name.encode("utf-8")).decode("ascii") + "?="
+        payload, routing_headers = _mcp_request_parts(method, next(self._rpc_id), params or {})
         attempts = self._list_retries + 1 if method == "tools/list" else 1
         response = None
         for attempt in range(attempts):

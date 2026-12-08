@@ -123,3 +123,4 @@ This release targets MCP Scraper 1.17.0 and its 468-tool contract. Use the share
 Release notes for these connection bindings are in the [SDK changelog](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/main/CHANGELOG.md#0750---2026-11-30--targets-mcp-scraper-1180).
 
 For updated Vault search options and result types, see the [SDK 0.77.0 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.77.0).
+For the `MemoryClient` protocol fix, see the [Memory Python 0.72.1 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/memory-python-v0.72.1).
