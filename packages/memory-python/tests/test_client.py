@@ -9,11 +9,19 @@ BASE_URL = "https://mcpscraper.dev/mcp"
 
 
 @responses.activate
-def test_memory_search_sends_correct_wire_tool_name_and_parses_structured_content():
+def test_documented_memory_search_sends_hosted_protocol_and_parses_structured_content():
     captured = {}
 
     def handler(request):
         captured["body"] = json.loads(request.body)
+        assert request.headers["mcp-protocol-version"] == "2026-07-28"
+        assert request.headers["mcp-method"] == "tools/call"
+        assert request.headers["mcp-name"] == "memory-search"
+        assert captured["body"]["params"]["_meta"] == {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {"name": "mcpscraper-python", "version": "1"},
+        }
         return (
             200,
             {},
