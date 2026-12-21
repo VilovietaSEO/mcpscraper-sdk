@@ -34,6 +34,7 @@ class PrepareMemoryWriteOutputVariant1(BaseModel):
     link_opportunities: Union[list[dict[str, Any]], None] = Field(None, alias='linkOpportunities', description='')
     instructions: Union[list[str], None] = Field(None, alias='instructions', description='')
     error: Union[str, None] = Field(None, alias='error', description='')
+    format: Union[dict[str, Any], None] = Field(None, alias='format', description='')
 
 
 PrepareMemoryWriteOutputVariant2DeliveryArtifactsItem = TypedDict('PrepareMemoryWriteOutputVariant2DeliveryArtifactsItem', {

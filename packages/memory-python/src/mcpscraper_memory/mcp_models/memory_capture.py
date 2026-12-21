@@ -27,6 +27,13 @@ MemoryCaptureInputProps = TypedDict('MemoryCaptureInputProps', {
 MemoryCaptureInputProps.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
 
 
+MemoryCaptureInputSectionsItem = TypedDict('MemoryCaptureInputSectionsItem', {
+    'title': Required[Annotated[str, Field(min_length=3, max_length=80)]],
+    'startsWith': Required[Annotated[str, Field(min_length=12, max_length=200)]],
+})
+MemoryCaptureInputSectionsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
+
+
 MemoryCaptureInputTagDecisionsItem = TypedDict('MemoryCaptureInputTagDecisionsItem', {
     'tag': Required[Annotated[str, Field(min_length=1)]],
     'central': Required[bool],
@@ -47,6 +54,7 @@ class MemoryCaptureInput(BaseModel):
     content: Annotated[str, Field(min_length=1)] = Field(..., alias='content', description='Complete content to route, validate, or store; do not substitute a partial excerpt when full content is required.')
     props: MemoryCaptureInputProps = Field(..., alias='props', description='Complete governed note properties required by the target vault contract.')
     base_revision: Union[Union[float, int], None] = Field(None, alias='baseRevision', description='Last revision read by the caller; supply it to reject an update if the record changed meanwhile.')
+    sections: Union[Annotated[list[MemoryCaptureInputSectionsItem], Field(max_length=200)], None] = Field(None, alias='sections', description='Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.')
     tag_decisions: Union[Annotated[list[MemoryCaptureInputTagDecisionsItem], Field(max_length=8)], None] = Field(None, alias='tagDecisions', description="Required justification for any tag that does not already exist. Tags resolve against the account's existing vocabulary; new tags require a one-line description.")
 
 
@@ -86,6 +94,33 @@ MemoryCaptureOutputVariant1Verified = TypedDict('MemoryCaptureOutputVariant1Veri
 MemoryCaptureOutputVariant1Verified.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+MemoryCaptureOutputVariant1FormatLongestUnstructured = TypedDict('MemoryCaptureOutputVariant1FormatLongestUnstructured', {
+    'chars': Required[Union[float, int]],
+    'under': Required[str],
+})
+MemoryCaptureOutputVariant1FormatLongestUnstructured.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemoryCaptureOutputVariant1FormatIssuesItem = TypedDict('MemoryCaptureOutputVariant1FormatIssuesItem', {
+    'code': Required[str],
+    'severity': Required[Literal['reject', 'fix', 'note']],
+    'where': Required[str],
+    'message': Required[str],
+})
+MemoryCaptureOutputVariant1FormatIssuesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemoryCaptureOutputVariant1Format = TypedDict('MemoryCaptureOutputVariant1Format', {
+    'chars': Required[Union[float, int]],
+    'headings': Required[Union[float, int]],
+    'outlineSections': Required[Union[float, int]],
+    'autoParts': Required[Union[float, int]],
+    'longestUnstructured': Required[MemoryCaptureOutputVariant1FormatLongestUnstructured],
+    'issues': Required[list[MemoryCaptureOutputVariant1FormatIssuesItem]],
+})
+MemoryCaptureOutputVariant1Format.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 class MemoryCaptureOutputVariant1(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=True)
 
@@ -100,6 +135,7 @@ class MemoryCaptureOutputVariant1(BaseModel):
     conflict: Union[bool, None] = Field(None, alias='conflict', description='')
     code: Union[str, None] = Field(None, alias='code', description='')
     error: Union[str, None] = Field(None, alias='error', description='')
+    format: Union[MemoryCaptureOutputVariant1Format, None] = Field(None, alias='format', description="How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.")
 
 
 MemoryCaptureOutputVariant2DeliveryArtifactsItem = TypedDict('MemoryCaptureOutputVariant2DeliveryArtifactsItem', {

@@ -12,6 +12,7 @@ class MemoryUploadInput(BaseModel):
     content: str = Field(..., alias="content", description="Full text content of the file/document to store and index. Must be non-empty.")
     title: str | None = Field(None, alias="title", description="Optional human-readable title; defaults to the path when omitted.")
     source: str | None = Field(None, alias="source", description="Optional origin tag recorded with the note (e.g. a filename or URL); defaults to \"upload\".")
+    sections: list[dict[str, Any]] | None = Field(None, alias="sections", description="Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.")
 
 
 class MemoryUploadOutput(BaseModel):
@@ -22,3 +23,4 @@ class MemoryUploadOutput(BaseModel):
     indexed: float | None = Field(None, alias="indexed", description="Number of search chunks indexed for the content.")
     code: str | None = Field(None, alias="code", description="Machine-readable denial code when ok is false: quota_exceeded or free_cost_cap.")
     error: str | None = Field(None, alias="error", description="Human-readable failure reason when ok is false.")
+    format: dict[str, Any] | None = Field(None, alias="format", description="How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.")

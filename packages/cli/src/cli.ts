@@ -208,9 +208,11 @@ export function createProgram(fetchImpl: typeof globalThis.fetch = globalThis.fe
   program
     .command('search <query>')
     .description('Run a Google SERP search')
+    .addOption(new Option('--pages <count>', 'Google pages to request. Multiple pages cost 20 Credits per delivered page.')
+      .choices(Array.from({ length: 10 }, (_, i) => String(i + 1))).default('1'))
     .option('--location <location>', 'geographic location to search from')
     .option('--json', 'print the complete JSON result (inline binary data is saved and replaced with file metadata)')
-    .action(async (query: string, opts: { location?: string; json?: boolean }, cmd: Command) => {
+    .action(async (query: string, opts: { location?: string; pages: string; json?: boolean }, cmd: Command) => {
       await run(async () => {
         const result = await client(cmd).searchSerp({
           query,
@@ -221,7 +223,7 @@ export function createProgram(fetchImpl: typeof globalThis.fetch = globalThis.fe
           hl: 'en',
           device: 'desktop',
           proxyMode: 'none',
-          pages: 1,
+          pages: Number(opts.pages),
           mode: 'light',
           debug: false,
         })

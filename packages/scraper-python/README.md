@@ -41,7 +41,7 @@ Every non-2xx response raises a `ScraperApiError` with `.status`, `.code`, and t
 - `err.is_concurrency_limit_exceeded()` — `err.body` has `active`, `limit`, `retryable`, and pack upgrade details.
 - `err.is_verification_challenge()` / `err.is_timeout()` — preserve actionable, vendor-neutral retry and charge details returned by the service.
 
-Google Search light mode returns organic positions, URLs, titles, and descriptions for 20 Credits per delivered SERP page, or 35 Credits when the backup supplies the result. One-page full mode adds available same-page SERP features for 45 Credits; when those features take longer the organic results arrive first and `search_serp_status` returns the rest, and a full search without them is charged as a light search. Both modes default to one page; an unfiltered two-page search costs 40 Credits when the normal provider returns both pages. Past-week and past-month searches return one page of organic results at 150 Credits; omit the date filter when requesting two pages. Unfiltered one-page light searches try the primary path twice, then one API fallback; an unfiltered one-page full search uses the feature-capable API directly. Date filters and saved search identities require one page. Combining either with two pages is rejected before acquisition or billing. Two-page searches return organic results without a backup provider. If page 2 cannot be delivered, an available page 1 is returned as partial and billed at the one-page rate. A 35-Credit-per-requested-page hold is settled after delivery. PAA costs 500 Credits plus 35 Credits per returned question. One optional concurrency pack adds two browser slots for $5/month; quantity `n` adds `2n` slots for `$5n` without changing the base plan.
+Google Search light mode returns organic positions, URLs, titles, and descriptions for 20 Credits per delivered SERP page, or 35 Credits when the backup supplies the result. One-page full mode adds available same-page SERP features for 45 Credits; when those features take longer the organic results arrive first and `search_serp_status` returns the rest, and a full search without them is charged as a light search. Both modes default to one page. Request 2 to 10 pages for organic results without a backup provider. The service holds 20 Credits per requested page and settles at 20 per delivered page. Past-week and past-month searches require one page and cost 150 Credits. PAA costs 500 Credits plus 35 Credits per returned question. One optional concurrency pack adds two browser slots for $5/month; quantity `n` adds `2n` slots for `$5n` without changing the base plan.
 
 ## API surface
 
@@ -205,8 +205,12 @@ Use `crm-form-preview` to validate a sample, `crm-form-create` to obtain a scope
 
 ### Outlook connections
 
-This release targets MCP Scraper 1.17.0 and its 468-tool contract. Use the shared service-connection tools to read Outlook messages, download supported file attachments and export message bodies. Each connected mailbox includes its verified email. Mail changes require actions to be enabled for that account. Organization policies may require administrator consent. See the [Outlook guide](https://mcpscraper.dev/docs#outlook-mail) and [release changes](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/v0.74.0/CHANGELOG.md).
+This release targets MCP Scraper 1.22.0 and its 469-tool contract. Use the shared service-connection tools to read Outlook messages, download supported file attachments and export message bodies. Each connected mailbox includes its verified email. Mail changes require actions to be enabled for that account. Organization policies may require administrator consent. See the [Outlook guide](https://mcpscraper.dev/docs#outlook-mail) and [release changes](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/v0.74.0/CHANGELOG.md).
 
 Release notes for these connection bindings are in the [SDK changelog](https://github.com/VilovietaSEO/mcpscraper-sdk/blob/main/CHANGELOG.md#0750---2026-11-30--targets-mcp-scraper-1180).
 
 For updated Vault search options and result types, see the [SDK 0.77.0 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.77.0).
+
+### Google search pagination
+
+Set `pages` to a number from 1 to 10 in `search_serp`. Each delivered page in a multi-page search costs 20 Credits. Check `serpCompleteness.pagination.capturedPages` for missing pages. [SDK 0.78.0 release notes](https://github.com/VilovietaSEO/mcpscraper-sdk/releases/tag/v0.78.0).

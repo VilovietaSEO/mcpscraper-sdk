@@ -7,6 +7,7 @@ class MemorySearchInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
     vault: Union[str, None] = Field(None, alias='vault', description='Exact logical vault handle to search. Omit to search every entitled vault.')
+    folder: Union[Annotated[str, Field(min_length=1, max_length=512)], None] = Field(None, alias='folder', description='Folder path inside the vault, such as Projects/Client Projects. Limits the search to notes in that folder and its subfolders. Folder names appear in each result and in folders.')
     query: Annotated[str, Field(min_length=1)] = Field(..., alias='query', description='A focused search query with any distinctive names or wording.')
     depth: Union[Literal['quick', 'standard', 'deep'], None] = Field(None, alias='depth', description='Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.')
     user_message: Union[str, None] = Field(None, alias='userMessage', description='Original human wording. Used as a distinct query variant when useful and logged for quality review.')
@@ -27,6 +28,7 @@ class MemorySearchInput(BaseModel):
     rerank_top_n: Union[Annotated[int, Field(ge=1, le=50)], None] = Field(None, alias='rerankTopN', description='Final results retained after reranking. Default 30.')
     top_k: Union[Annotated[int, Field(ge=1, le=50)], None] = Field(None, alias='topK', description='Deprecated compatibility alias for rerankTopN. Prefer rerankTopN; default remains 30.')
     include_shared: Union[bool, None] = Field(None, alias='includeShared', description='Also search individually accepted shares. Default true. Exact note metadata filters exclude shares without accessible metadata.')
+    max_result_chars: Union[Annotated[int, Field(ge=4000, le=240000)], None] = Field(None, alias='maxResultChars', description='How much text to return, in characters. Omit it for a normal-sized answer for the chosen depth. Pass a larger number, up to 240000, when more passages and longer passages in one call are worth the context; pass a smaller one for a brief answer.')
 
 
 MemorySearchOutputVariant1Planner = TypedDict('MemorySearchOutputVariant1Planner', {
@@ -49,6 +51,14 @@ MemorySearchOutputVariant1Rerank = TypedDict('MemorySearchOutputVariant1Rerank',
 MemorySearchOutputVariant1Rerank.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+MemorySearchOutputVariant1ResultsItemRecord = TypedDict('MemorySearchOutputVariant1ResultsItemRecord', {
+    'type': Required[str],
+    'id': Required[str],
+    'readWith': Required[str],
+})
+MemorySearchOutputVariant1ResultsItemRecord.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 MemorySearchOutputVariant1ResultsItem = TypedDict('MemorySearchOutputVariant1ResultsItem', {
     'text': Required[str],
     'source': Required[str],
@@ -58,11 +68,33 @@ MemorySearchOutputVariant1ResultsItem = TypedDict('MemorySearchOutputVariant1Res
     'vault': NotRequired[str],
     'sharedBy': NotRequired[str],
     'shareId': NotRequired[str],
-    'matchChannels': Required[list[Literal['semantic', 'tag', 'metadata', 'graph', 'path', 'heading', 'lexical']]],
+    'path': NotRequired[str],
+    'folder': NotRequired[str],
+    'heading': NotRequired[str],
+    'record': NotRequired[MemorySearchOutputVariant1ResultsItemRecord],
+    'matchChannels': Required[list[Literal['semantic', 'tag', 'metadata', 'graph', 'path', 'heading', 'lexical', 'passage', 'scoped']]],
     'matchedQueries': Required[list[str]],
     'graphFrom': Required[list[str]],
 })
 MemorySearchOutputVariant1ResultsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1FoldersItem = TypedDict('MemorySearchOutputVariant1FoldersItem', {
+    'vault': Required[str],
+    'folder': Required[str],
+    'matches': Required[Union[float, int]],
+})
+MemorySearchOutputVariant1FoldersItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemorySearchOutputVariant1EntitiesItem = TypedDict('MemorySearchOutputVariant1EntitiesItem', {
+    'domain': Required[str],
+    'entityId': Required[str],
+    'displayName': Required[str],
+    'matchedOn': Required[Literal['name', 'alias', 'email', 'mention']],
+    'readWith': Required[str],
+})
+MemorySearchOutputVariant1EntitiesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
 MemorySearchOutputVariant1EvidenceNotesItem = TypedDict('MemorySearchOutputVariant1EvidenceNotesItem', {
@@ -121,6 +153,8 @@ class MemorySearchOutputVariant1(BaseModel):
     planner: Union[MemorySearchOutputVariant1Planner, None] = Field(None, alias='planner', description='')
     rerank: Union[MemorySearchOutputVariant1Rerank, None] = Field(None, alias='rerank', description='')
     results: Union[list[MemorySearchOutputVariant1ResultsItem], None] = Field(None, alias='results', description='')
+    folders: Union[list[MemorySearchOutputVariant1FoldersItem], None] = Field(None, alias='folders', description='Folders that hold the returned matches, most matches first. Pass one as folder to search inside it.')
+    entities: Union[list[MemorySearchOutputVariant1EntitiesItem], None] = Field(None, alias='entities', description='CRM or Research records named in the query. Read one with the tool in readWith; a record may also appear in results with record set.')
     semantic_unavailable: Union[bool, None] = Field(None, alias='semanticUnavailable', description='')
     omitted_results: Union[Union[float, int], None] = Field(None, alias='omittedResults', description='')
     evidence: Union[MemorySearchOutputVariant1Evidence, None] = Field(None, alias='evidence', description='')

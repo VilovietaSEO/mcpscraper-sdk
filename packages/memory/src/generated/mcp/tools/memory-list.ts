@@ -15,6 +15,14 @@ export interface Input {
    * Filter to notes tagged with any of these tags (matches the note's tags primitive). Optional; omit to not filter by tag.
    */
   tags?: string[];
+  /**
+   * List only notes in this folder and its subfolders.
+   */
+  folder?: string;
+  /**
+   * Maximum notes to return, newest first. Omit for the full inventory; with a limit, use folderTree for the complete folder list.
+   */
+  limit?: number;
 }
 
 export type Output =
@@ -64,6 +72,14 @@ export type Output =
        * Sorted complete folder inventory derived from note paths, including represented nested parent folders. Present when ok is true.
        */
       folders?: string[];
+      /**
+       * Every folder in the vault with the number of notes at or below it and directly in it.
+       */
+      folderTree?: {
+        path: string;
+        notes: number;
+        directNotes: number;
+      }[];
       /**
        * All vaults the caller is entitled to, for choosing a different vault to list.
        */

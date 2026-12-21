@@ -25884,7 +25884,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "library-ingest",
     "category": "library",
     "title": "Library Ingest",
-    "description": "Deposit the complete text of a scrape, transcript, or generated output into the tenant Library vault and index it for semantic recall. Requires write scope on the target vault. Preserve capturedAt and title when retrying: omitting capturedAt generates a new timestamp and can create another note. After an unknown outcome, inspect the saved note before repeating.",
+    "description": "Deposit the complete text of a scrape, transcript, or generated output into the tenant Library vault and index it for semantic recall. Requires write scope on the target vault. Preserve capturedAt and title when retrying: omitting capturedAt generates a new timestamp and can create another note. After an unknown outcome, inspect the saved note before repeating. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -25900,7 +25900,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         "content": {
           "type": "string",
           "minLength": 1,
-          "description": "The full captured text (scrape/transcript/output) to store and index. Must be non-empty."
+          "description": "The full captured text (scrape, transcript or tool output) to store and index, unchanged. Do not summarize or reformat it; pass sections to outline it. Must be non-empty."
         },
         "source": {
           "type": "string",
@@ -25946,6 +25946,32 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
           "items": {
             "type": "string"
           }
+        },
+        "sections": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Topic label for the passage that starts here."
+              },
+              "startsWith": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 200,
+                "description": "The first words of that passage, copied exactly from content."
+              }
+            },
+            "required": [
+              "title",
+              "startsWith"
+            ]
+          },
+          "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
         }
       },
       "required": [
@@ -29524,7 +29550,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "memory-capture",
     "category": "capture",
     "title": "Capture Governed Memory",
-    "description": "Strict normal-create path for ordinary durable memory. Before capture, list the complete tag vocabulary, call prepare-memory-write, run hybrid memory-search for related notes, and read the strongest link candidates. Research People/Organizations and CRM People/Organizations are rejected and must use their specialized tools. Projects need a project kind, tasks may be independent Inbox todos but must use a matched project when linked, deals need a known party, and draft emails need pending approval. It writes through memory-put, registers canonical tags, and verifies persisted content and props.",
+    "description": "Strict normal-create path for ordinary durable memory. Before capture, list the complete tag vocabulary, call prepare-memory-write, run hybrid memory-search for related notes, and read the strongest link candidates. Research People/Organizations and CRM People/Organizations are rejected and must use their specialized tools. Projects need a project kind, tasks may be independent Inbox todos but must use a matched project when linked, deals need a known party, and draft emails need pending approval. It writes through memory-put, registers canonical tags, and verifies persisted content and props. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -29660,6 +29686,32 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         "baseRevision": {
           "description": "Last revision read by the caller; supply it to reject an update if the record changed meanwhile.",
           "type": "number"
+        },
+        "sections": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Topic label for the passage that starts here."
+              },
+              "startsWith": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 200,
+                "description": "The first words of that passage, copied exactly from content."
+              }
+            },
+            "required": [
+              "title",
+              "startsWith"
+            ]
+          },
+          "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
         },
         "tagDecisions": {
           "description": "Required justification for any tag that does not already exist. Tags resolve against the account's existing vocabulary; new tags require a one-line description.",
@@ -29891,6 +29943,18 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
           "items": {
             "type": "string"
           }
+        },
+        "folder": {
+          "description": "List only notes in this folder and its subfolders.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "limit": {
+          "description": "Maximum notes to return, newest first. Omit for the full inventory; with a limit, use folderTree for the complete folder list.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
         }
       },
       "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -29904,10 +29968,68 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     }
   },
   {
+    "name": "memory-outline",
+    "category": "memory",
+    "title": "Set Note Outline",
+    "description": "Set or replace the outline of one saved note without resending its text. Use it for long source material that has no headings, such as a transcript: each entry names a topic and gives the first words of the passage where it starts. The note text is not changed; the outline splits and labels it for search. Pass an empty list to remove the outline. Requires write scope.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "vault": {
+          "description": "Vault that holds the note. Optional; defaults to the session active vault, then the first vault the caller is entitled to.",
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact vault-relative path of the saved note to outline, e.g. library/interview-transcript."
+        },
+        "sections": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Topic label for the passage that starts here."
+              },
+              "startsWith": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 200,
+                "description": "The first words of that passage, copied exactly from content."
+              }
+            },
+            "required": [
+              "title",
+              "startsWith"
+            ]
+          },
+          "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
+        }
+      },
+      "required": [
+        "path",
+        "sections"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "annotations": {
+      "title": "Set Note Outline",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "memory-put",
     "category": "memory",
     "title": "Put Memory Note",
-    "description": "Create or deliberately edit one ordinary note at a stable vault+path. On an existing note, first call memory-get, merge the requested change into its full body, and pass that complete body plus baseRevision: content is replace-all, while supplied props patch the stored props. A conflict returns the current body for reconciliation; never retry the stale full body unchanged. Use channel tools for channel backing notes. Research People/Organizations and CRM People/Organizations cannot be written here; use their specialized research-* or crm-* tools. For new Deals, Projects, Tasks, or Communication records, use prepare-memory-write then memory-capture. For row-shaped datasets use table tools. Ordinary vaults are indexed and shareable; store real secrets only in a secure vault. Requires write scope.",
+    "description": "Create or deliberately edit one ordinary note at a stable vault+path. On an existing note, first call memory-get, merge the requested change into its full body, and pass that complete body plus baseRevision: content is replace-all, while supplied props patch the stored props. A conflict returns the current body for reconciliation; never retry the stale full body unchanged. Use channel tools for channel backing notes. Research People/Organizations and CRM People/Organizations cannot be written here; use their specialized research-* or crm-* tools. For new Deals, Projects, Tasks, or Communication records, use prepare-memory-write then memory-capture. For row-shaped datasets use table tools. Ordinary vaults are indexed and shareable; store real secrets only in a secure vault. Requires write scope. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -30051,6 +30173,32 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "sections": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Topic label for the passage that starts here."
+              },
+              "startsWith": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 200,
+                "description": "The first words of that passage, copied exactly from content."
+              }
+            },
+            "required": [
+              "title",
+              "startsWith"
+            ]
+          },
+          "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
         }
       },
       "required": [
@@ -30117,13 +30265,19 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "memory-search",
     "category": "memory",
     "title": "Hybrid Smart RAG Memory Search",
-    "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, title, headings, tags, semantic meaning, and recorded links. Returns ranked matches, current note passages with revisions, and verified connections. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
+    "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, folder, title, headings, tags, passage text, semantic meaning, and recorded links. Returns ranked matches with their folder and heading, current note passages with revisions, verified connections, the folders that hold the matches, and CRM and Research records: passages that match appear in results with record set, and records named in the query appear in entities. Pass folder to search inside one folder and its subfolders. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "vault": {
           "description": "Exact logical vault handle to search. Omit to search every entitled vault.",
           "type": "string"
+        },
+        "folder": {
+          "description": "Folder path inside the vault, such as Projects/Client Projects. Limits the search to notes in that folder and its subfolders. Folder names appear in each result and in folders.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
         },
         "query": {
           "type": "string",
@@ -30271,6 +30425,12 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         "includeShared": {
           "description": "Also search individually accepted shares. Default true. Exact note metadata filters exclude shares without accessible metadata.",
           "type": "boolean"
+        },
+        "maxResultChars": {
+          "description": "How much text to return, in characters. Omit it for a normal-sized answer for the chosen depth. Pass a larger number, up to 240000, when more passages and longer passages in one call are worth the context; pass a smaller one for a brief answer.",
+          "type": "integer",
+          "minimum": 4000,
+          "maximum": 240000
         }
       },
       "required": [
@@ -30323,7 +30483,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "memory-upload",
     "category": "memory",
     "title": "Upload Document to Vault",
-    "description": "Upload a file's text content into a memory vault and (re)index it for semantic search, replacing any existing document at that path. Requires index scope; indexing embeds the content (network call).",
+    "description": "Upload a file's text content into a memory vault and (re)index it for semantic search, replacing any existing document at that path. Requires index scope; indexing embeds the content (network call). Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -30348,6 +30508,32 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         "source": {
           "description": "Optional origin tag recorded with the note (e.g. a filename or URL); defaults to \"upload\".",
           "type": "string"
+        },
+        "sections": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "Topic label for the passage that starts here."
+              },
+              "startsWith": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 200,
+                "description": "The first words of that passage, copied exactly from content."
+              }
+            },
+            "required": [
+              "title",
+              "startsWith"
+            ]
+          },
+          "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
         }
       },
       "required": [
@@ -30797,7 +30983,7 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "prepare-memory-write",
     "category": "capture",
     "title": "Prepare Memory Write",
-    "description": "Mandatory planning pass for ordinary non-entity memory. First inspect the complete tag vocabulary with list-memory-tags; then this pass routes the note, returns the live template and natural vault relationships, resolves proposed tags, and shortlists interlinks. Research People/Organizations and CRM People/Organizations are intentionally rejected here: use the matching research-*-capture or crm-*-upsert tool so generic writes cannot cross their authority boundary. Deals, Projects, Tasks, and Communication retain relationship and approval guidance. A Task can remain an independent Inbox todo. Use hybrid memory-search and read strong related notes before capture.",
+    "description": "Mandatory planning pass for ordinary non-entity memory. First inspect the complete tag vocabulary with list-memory-tags; then this pass routes the note, returns the live template and natural vault relationships, resolves proposed tags, and shortlists interlinks. Research People/Organizations and CRM People/Organizations are intentionally rejected here: use the matching research-*-capture or crm-*-upsert tool so generic writes cannot cross their authority boundary. Deals, Projects, Tasks, and Communication retain relationship and approval guidance. A Task can remain an independent Inbox todo. Use hybrid memory-search and read strong related notes before capture. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -32316,13 +32502,13 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
     "name": "search_serp",
     "category": "search",
     "title": "Google SERP Lookup",
-    "description": "Search Google. Default light mode returns one organic-results page. Use mode:full on an unfiltered one-page search for available local-pack, forum, video, AI, entity and PAA-preview features; check featureStatus for coverage. Full does not open result sites, expand PAA or open Maps profiles. Set pages:2 only when two pages are requested: organic results only, no backup provider. Date filters (recency:week/month) and saved serpIdentity require one page; identities cannot use full mode. One-page light tries twice before its API fallback. Light costs 20 Credits per delivered page (35 with fallback); one-page full costs 45 (when featureCompletion is pending, organic results arrive first and search_serp_status returns the features; if they stay unavailable the search is charged as light); a date-filtered search costs 150; two-page full costs 40; saved identities cost 60. Unavailable page 2 means partial coverage billed for page 1. Browser/two-page results mark rich features unsupported. Reuse the same idempotencyKey after an uncertain response. Call credits_info for pricing and balance.",
+    "description": "Search Google. Default light mode returns one organic-results page. Use mode:full on an unfiltered one-page search for available local-pack, forum, video, AI, entity and PAA-preview features; check featureStatus for coverage. Full does not open result sites, expand PAA or open Maps profiles. Set pages to 2–10 when requested. Both modes then return organic results only with no backup provider. Date filters (recency:week/month) and saved serpIdentity require one page; identities cannot use full mode. One-page light tries twice before its API fallback. Light costs 20 Credits per delivered page (35 with fallback); one-page full costs 45 (when featureCompletion is pending, organic results arrive first and search_serp_status returns the features; if they stay unavailable the search is charged as light); a date-filtered search costs 150; multi-page full costs 20 per delivered page; saved identities cost 60. Partial searches bill only delivered pages. Browser/multi-page results mark rich features unsupported. Reuse the same idempotencyKey after an uncertain response. Call credits_info for pricing and balance.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "mode": {
           "default": "light",
-          "description": "Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, two-page, and browser-backup results contain organic listings only and mark rich features unsupported.",
+          "description": "Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, multi-page, and browser-backup results contain organic listings only and mark rich features unsupported.",
           "type": "string",
           "enum": [
             "light",
@@ -32372,10 +32558,10 @@ export const MCP_TOOL_CATALOG: readonly McpToolCatalogEntry[] = [
         },
         "pages": {
           "default": 1,
-          "description": "One page by default. Set 2 only when the user explicitly requests two pages; two-page searches have no backup provider, cannot combine recency or serpIdentity, and include organic listings only; if page 2 is unavailable, page 1 is returned and billed when available.",
+          "description": "Request 1 to 10 consecutive Google pages starting at page 1. Default 1. Multiple pages return organic results only, without recency, serpIdentity or a backup provider. Only delivered pages are billed.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 2
+          "maximum": 10
         },
         "linkResolution": {
           "description": "Omit for the default. A one-page full search then delivers as soon as results are captured: most result links are final, and any that Google still wraps stay as working Google redirect links marked pending; search_serp_status with the returned jobId supplies their destination URLs at no charge, usually within a minute, and the result states the wait. Other searches wait for final links by default. complete always waits until every link is a real destination URL, which adds 30 to 60 seconds to a full search. deferred never waits.",

@@ -59,6 +59,7 @@ from .direct_models.memory_get import MemoryGetInput, MemoryGetOutput
 from .direct_models.memory_graph_path import MemoryGraphPathInput, MemoryGraphPathOutput
 from .direct_models.memory_graph_universe import MemoryGraphUniverseInput, MemoryGraphUniverseOutput
 from .direct_models.memory_list import MemoryListInput, MemoryListOutput
+from .direct_models.memory_outline import MemoryOutlineInput, MemoryOutlineOutput
 from .direct_models.memory_put import MemoryPutInput, MemoryPutOutput
 from .direct_models.memory_questions import MemoryQuestionsInput, MemoryQuestionsOutput
 from .direct_models.memory_search import MemorySearchInput, MemorySearchOutput
@@ -435,6 +436,11 @@ class MemoryNamespace:
         payload = MemoryBacklinksInput(**kwargs).model_dump(by_alias=True, exclude_unset=True)
         result = self._call_tool("noteBacklinksTool", payload)
         return validate_tool_output(result, MemoryBacklinksOutput)
+
+    def outline(self, **kwargs: Any) -> MemoryOutlineOutput | ArtifactDelivery:
+        payload = MemoryOutlineInput(**kwargs).model_dump(by_alias=True, exclude_unset=True)
+        result = self._call_tool("outlineTool", payload)
+        return validate_tool_output(result, MemoryOutlineOutput)
 
     def put(self, **kwargs: Any) -> MemoryPutOutput | ArtifactDelivery:
         payload = MemoryPutInput(**kwargs).model_dump(by_alias=True, exclude_unset=True)

@@ -3,12 +3,19 @@ from typing_extensions import NotRequired, Required, TypedDict
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 
+LibraryIngestInputSectionsItem = TypedDict('LibraryIngestInputSectionsItem', {
+    'title': Required[Annotated[str, Field(min_length=3, max_length=80)]],
+    'startsWith': Required[Annotated[str, Field(min_length=12, max_length=200)]],
+})
+LibraryIngestInputSectionsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
+
+
 class LibraryIngestInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
     vault: Union[str, None] = Field(None, alias='vault', description='Vault to deposit into. Optional and normally omitted: raw scrapes always default to Library. Override only for a deliberate nonstandard migration.')
     title: Annotated[str, Field(min_length=1)] = Field(..., alias='title', description='Short human-readable title for the item; used to build the stored path. Must be non-empty.')
-    content: Annotated[str, Field(min_length=1)] = Field(..., alias='content', description='The full captured text (scrape/transcript/output) to store and index. Must be non-empty.')
+    content: Annotated[str, Field(min_length=1)] = Field(..., alias='content', description='The full captured text (scrape, transcript or tool output) to store and index, unchanged. Do not summarize or reformat it; pass sections to outline it. Must be non-empty.')
     source: Annotated[str, Field(min_length=1)] = Field(..., alias='source', description='Provenance of the content, e.g. a URL or tool name. Must be non-empty.')
     captured_at: Union[str, None] = Field(None, alias='capturedAt', description='ISO-8601 capture timestamp. Defaults to now and seeds the storage path with title. Preserve this timestamp and title on retries; omitting it can create another note.')
     summary: Union[str, None] = Field(None, alias='summary', description='Retrieval-ready source summary. Optional; a provenance summary is generated when omitted.')
@@ -16,6 +23,34 @@ class LibraryIngestInput(BaseModel):
     tag_descriptions: Union[dict[str, str], None] = Field(None, alias='tagDescriptions', description='One-line meaning for any supplied tag that is new to the account, keyed by tag.')
     related: Union[list[str], None] = Field(None, alias='related', description='Reviewed same-vault Library note paths.')
     related_vault_notes: Union[list[str], None] = Field(None, alias='relatedVaultNotes', description='Reviewed cross-vault references in Vault::path.md form.')
+    sections: Union[Annotated[list[LibraryIngestInputSectionsItem], Field(max_length=200)], None] = Field(None, alias='sections', description='Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.')
+
+
+LibraryIngestOutputVariant1FormatLongestUnstructured = TypedDict('LibraryIngestOutputVariant1FormatLongestUnstructured', {
+    'chars': Required[Union[float, int]],
+    'under': Required[str],
+})
+LibraryIngestOutputVariant1FormatLongestUnstructured.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+LibraryIngestOutputVariant1FormatIssuesItem = TypedDict('LibraryIngestOutputVariant1FormatIssuesItem', {
+    'code': Required[str],
+    'severity': Required[Literal['reject', 'fix', 'note']],
+    'where': Required[str],
+    'message': Required[str],
+})
+LibraryIngestOutputVariant1FormatIssuesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+LibraryIngestOutputVariant1Format = TypedDict('LibraryIngestOutputVariant1Format', {
+    'chars': Required[Union[float, int]],
+    'headings': Required[Union[float, int]],
+    'outlineSections': Required[Union[float, int]],
+    'autoParts': Required[Union[float, int]],
+    'longestUnstructured': Required[LibraryIngestOutputVariant1FormatLongestUnstructured],
+    'issues': Required[list[LibraryIngestOutputVariant1FormatIssuesItem]],
+})
+LibraryIngestOutputVariant1Format.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
 class LibraryIngestOutputVariant1(BaseModel):
@@ -29,6 +64,7 @@ class LibraryIngestOutputVariant1(BaseModel):
     next_step: Union[str, None] = Field(None, alias='nextStep', description='Recommended extraction action after the raw Library source is safe.')
     code: Union[str, None] = Field(None, alias='code', description='Machine-readable denial code when ok is false: quota_exceeded or free_cost_cap.')
     error: Union[str, None] = Field(None, alias='error', description='Human-readable failure reason when ok is false.')
+    format: Union[LibraryIngestOutputVariant1Format, None] = Field(None, alias='format', description="How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.")
 
 
 LibraryIngestOutputVariant2DeliveryArtifactsItem = TypedDict('LibraryIngestOutputVariant2DeliveryArtifactsItem', {

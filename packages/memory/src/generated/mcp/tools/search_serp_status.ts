@@ -28,8 +28,8 @@ export type Output =
         readyAfterSeconds: number;
       } | null;
       pagination: {
-        requestedPages: 1 | 2;
-        capturedPages: 1 | 2;
+        requestedPages: number;
+        capturedPages: number;
         page2Status: "not_requested" | "not_attempted" | "captured" | "unavailable" | "failed";
         page1OrganicCount: number;
         page2OrganicCount: number;
@@ -47,35 +47,291 @@ export type Output =
           status: "complete" | "incomplete";
           /**
            * @minItems 1
-           * @maxItems 2
+           * @maxItems 10
            */
-          requestedPages: [1 | 2] | [1 | 2, 1 | 2];
+          requestedPages:
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
-          attemptedPages: [] | [1 | 2] | [1 | 2, 1 | 2];
+          attemptedPages:
+            | []
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
-          capturedPages: [] | [1 | 2] | [1 | 2, 1 | 2];
+          capturedPages:
+            | []
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
           pageResultCounts:
             | []
             | [
                 {
-                  page: 1 | 2;
+                  page: number;
                   resultCount: number;
                 }
               ]
             | [
                 {
-                  page: 1 | 2;
+                  page: number;
                   resultCount: number;
                 },
                 {
-                  page: 1 | 2;
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
                   resultCount: number;
                 }
               ];

@@ -4,6 +4,10 @@ export interface Input {
    */
   vault?: string;
   /**
+   * Folder path inside the vault, such as Projects/Client Projects. Limits the search to notes in that folder and its subfolders. Folder names appear in each result and in folders.
+   */
+  folder?: string;
+  /**
    * A focused search query with any distinctive names or wording.
    */
   query: string;
@@ -356,6 +360,10 @@ export interface Input {
    * Also search individually accepted shares. Default true. Exact note metadata filters exclude shares without accessible metadata.
    */
   includeShared?: boolean;
+  /**
+   * How much text to return, in characters. Omit it for a normal-sized answer for the chosen depth. Pass a larger number, up to 240000, when more passages and longer passages in one call are worth the context; pass a smaller one for a brief answer.
+   */
+  maxResultChars?: number;
 }
 
 export type Output =
@@ -386,9 +394,40 @@ export type Output =
         vault?: string;
         sharedBy?: string;
         shareId?: string;
-        matchChannels: ("semantic" | "tag" | "metadata" | "graph" | "path" | "heading" | "lexical")[];
+        path?: string;
+        folder?: string;
+        heading?: string;
+        /**
+         * Set when the match is a CRM or Research record. The text is a passage from it; read the whole record with the tool named in readWith.
+         */
+        record?: {
+          type: string;
+          id: string;
+          readWith: string;
+        };
+        matchChannels: (
+          "semantic" | "tag" | "metadata" | "graph" | "path" | "heading" | "lexical" | "passage" | "scoped"
+        )[];
         matchedQueries: string[];
         graphFrom: string[];
+      }[];
+      /**
+       * Folders that hold the returned matches, most matches first. Pass one as folder to search inside it.
+       */
+      folders?: {
+        vault: string;
+        folder: string;
+        matches: number;
+      }[];
+      /**
+       * CRM or Research records named in the query. Read one with the tool in readWith; a record may also appear in results with record set.
+       */
+      entities?: {
+        domain: string;
+        entityId: string;
+        displayName: string;
+        matchedOn: "name" | "alias" | "email" | "mention";
+        readWith: string;
       }[];
       semanticUnavailable?: boolean;
       omittedResults?: number;

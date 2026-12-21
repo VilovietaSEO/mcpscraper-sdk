@@ -11,6 +11,34 @@ export interface Input {
 
 export type Output =
   | {
+      connectionPricingPreview?: {
+        version: string;
+        plans: {
+          key: string;
+          name: string;
+          monthlyCents: number;
+          slots: number | null;
+          credits: number;
+          browsers: number;
+        }[];
+        starterAddOns: {
+          key: string;
+          name: string;
+          monthlyCents: number;
+          slots: number | null;
+        }[];
+        integrationFeeBasisPoints?: number;
+        warehouseFeeBasisPoints?: number;
+        creditsPerUsd: number;
+        recurringConnectionChargeCredits: 0;
+      };
+      connectionSubscriptionMonthlyCents?: number | null;
+      connectionBillingUrl?: string;
+      connectionEntitlement?: {
+        slots: number | null;
+        quantity: number;
+        version: string;
+      } | null;
       balanceCredits: number | null;
       matchedCost: {
         label: string;

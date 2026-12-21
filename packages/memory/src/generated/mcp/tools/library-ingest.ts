@@ -8,7 +8,7 @@ export interface Input {
    */
   title: string;
   /**
-   * The full captured text (scrape/transcript/output) to store and index. Must be non-empty.
+   * The full captured text (scrape, transcript or tool output) to store and index, unchanged. Do not summarize or reformat it; pass sections to outline it. Must be non-empty.
    */
   content: string;
   /**
@@ -52,6 +52,21 @@ export interface Input {
    * Reviewed cross-vault references in Vault::path.md form.
    */
   relatedVaultNotes?: string[];
+  /**
+   * Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.
+   *
+   * @maxItems 200
+   */
+  sections?: {
+    /**
+     * Topic label for the passage that starts here.
+     */
+    title: string;
+    /**
+     * The first words of that passage, copied exactly from content.
+     */
+    startsWith: string;
+  }[];
 }
 
 export type Output =
@@ -88,6 +103,25 @@ export type Output =
        * Human-readable failure reason when ok is false.
        */
       error?: string;
+      /**
+       * How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.
+       */
+      format?: {
+        chars: number;
+        headings: number;
+        outlineSections: number;
+        autoParts: number;
+        longestUnstructured: {
+          chars: number;
+          under: string;
+        };
+        issues: {
+          code: string;
+          severity: "reject" | "fix" | "note";
+          where: string;
+          message: string;
+        }[];
+      };
     }
   | {
       delivery: {

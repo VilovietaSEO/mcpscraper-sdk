@@ -26,3 +26,4 @@ class PrepareMemoryWriteOutput(BaseModel):
     link_opportunities: list[dict[str, Any]] | None = Field(None, alias="linkOpportunities", description="")
     instructions: list[str] | None = Field(None, alias="instructions", description="")
     error: str | None = Field(None, alias="error", description="")
+    format: dict[str, Any] | None = Field(None, alias="format", description="")

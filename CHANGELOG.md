@@ -4,6 +4,17 @@ All notable changes to `mcpscraper-sdk` and `mcpscraper-memory-sdk` are document
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-21 — targets mcp-scraper 1.22.0
+
+### Added
+
+- Set `--pages 10` on `mcpscraper search` to request the first ten Google pages from the command line.
+
+### Changed
+
+- Pass `pages` from 1 to 10 to `search_serp` in Node, Python, and the CLI. The default remains one page. Multi-page searches cost 20 Credits per delivered page and return organic listings. Check `serpCompleteness.pagination.capturedPages` for gaps.
+- Discover `memory-outline` and the folder and evidence options for `memory-search` in the refreshed unified catalog.
+
 ## [Memory Python 0.72.1] - 2026-12-08
 
 ### Fixed
@@ -1309,7 +1320,8 @@ This sync's `contracts/mcp.tools.json` source was generated locally from mcp-scr
 
 [0.76.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.74.0...v0.75.0
-[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.77.0...HEAD
+[Unreleased]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.78.0...HEAD
+[0.78.0]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.77.0...v0.78.0
 [0.76.1]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.76.0...v0.76.1
 [0.61.9]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.8...v0.61.9
 [0.61.8]: https://github.com/VilovietaSEO/mcpscraper-sdk/compare/v0.61.7...v0.61.8

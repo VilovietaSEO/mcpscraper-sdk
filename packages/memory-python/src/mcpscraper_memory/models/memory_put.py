@@ -15,6 +15,7 @@ class MemoryPutInput(BaseModel):
     props: dict[str, Any] | None = Field(None, alias="props", description="Obsidian note primitives plus vault-specific template fields. On edits, supplied fields patch the stored props instead of replacing the whole object; pass an empty array to deliberately clear a link list. Type/domain/folder also steer routing when no vault is given.")
     base_revision: float | None = Field(None, alias="baseRevision", description="Revision from the current note read or prior successful write. Pass it with the complete merged body when editing: a mismatch rejects the write and returns the current note for reconciliation. Never replay the stale body unchanged. Required for edits through shareId; omission on owned notes permits last-write-wins.")
     tag_descriptions: dict[str, Any] | None = Field(None, alias="tagDescriptions", description="One-line meaning for any tag in props.tags that is new to the account, keyed by tag. Tags resolve against the account's existing vocabulary; new tags require a one-line description.")
+    sections: list[dict[str, Any]] | None = Field(None, alias="sections", description="Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.")
 
 
 class MemoryPutOutput(BaseModel):
@@ -27,3 +28,4 @@ class MemoryPutOutput(BaseModel):
     current: dict[str, Any] | None = Field(None, alias="current", description="Present only when conflict is true: the note as it stands now, so the caller can reconcile and retry without another round trip.")
     code: str | None = Field(None, alias="code", description="Machine-readable denial code when ok is false: quota_exceeded, free_cost_cap, or revision_conflict.")
     error: str | None = Field(None, alias="error", description="Human-readable failure reason when ok is false.")
+    format: dict[str, Any] | None = Field(None, alias="format", description="How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.")

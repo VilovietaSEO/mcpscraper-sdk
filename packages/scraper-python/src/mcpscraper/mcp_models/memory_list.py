@@ -10,6 +10,8 @@ class MemoryListInput(BaseModel):
     all_vaults: Union[bool, None] = Field(None, alias='allVaults', description='Set true for one complete account-wide inventory across every entitled vault. Omit or set false for one vault. When true, vault is ignored and reads run sequentially to avoid backend contention.')
     kind: Union[Literal['note', 'library', 'capture', 'decision'], None] = Field(None, alias='kind', description='Filter to a single note kind. Optional; omit to list every kind in the vault.')
     tags: Union[list[str], None] = Field(None, alias='tags', description="Filter to notes tagged with any of these tags (matches the note's tags primitive). Optional; omit to not filter by tag.")
+    folder: Union[Annotated[str, Field(min_length=1, max_length=512)], None] = Field(None, alias='folder', description='List only notes in this folder and its subfolders.')
+    limit: Union[Annotated[int, Field(ge=1, le=2000)], None] = Field(None, alias='limit', description='Maximum notes to return, newest first. Omit for the full inventory; with a limit, use folderTree for the complete folder list.')
 
 
 MemoryListOutputVariant1NotesItem = TypedDict('MemoryListOutputVariant1NotesItem', {
@@ -20,6 +22,14 @@ MemoryListOutputVariant1NotesItem = TypedDict('MemoryListOutputVariant1NotesItem
     'updatedAt': Required[str],
 })
 MemoryListOutputVariant1NotesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemoryListOutputVariant1FolderTreeItem = TypedDict('MemoryListOutputVariant1FolderTreeItem', {
+    'path': Required[str],
+    'notes': Required[Union[float, int]],
+    'directNotes': Required[Union[float, int]],
+})
+MemoryListOutputVariant1FolderTreeItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
 MemoryListOutputVariant1VaultInventoriesItemNotesItem = TypedDict('MemoryListOutputVariant1VaultInventoriesItemNotesItem', {
@@ -51,6 +61,7 @@ class MemoryListOutputVariant1(BaseModel):
     vault: Union[str, None] = Field(None, alias='vault', description='The vault that was actually listed (after defaulting).')
     notes: Union[list[MemoryListOutputVariant1NotesItem], None] = Field(None, alias='notes', description='The notes in the vault (metadata only, no content). Present when ok is true.')
     folders: Union[list[str], None] = Field(None, alias='folders', description='Sorted complete folder inventory derived from note paths, including represented nested parent folders. Present when ok is true.')
+    folder_tree: Union[list[MemoryListOutputVariant1FolderTreeItem], None] = Field(None, alias='folderTree', description='Every folder in the vault with the number of notes at or below it and directly in it.')
     vaults: Union[list[str], None] = Field(None, alias='vaults', description='All vaults the caller is entitled to, for choosing a different vault to list.')
     total_notes: Union[Annotated[int, Field(ge=0, le=9007199254740991)], None] = Field(None, alias='totalNotes', description='Account-wide mode only: total notes across every completed vault inventory.')
     total_folders: Union[Annotated[int, Field(ge=0, le=9007199254740991)], None] = Field(None, alias='totalFolders', description='Account-wide mode only: total represented folder instances across vaults.')

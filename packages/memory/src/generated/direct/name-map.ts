@@ -88,6 +88,7 @@ export const DIRECT_TO_UNIFIED_TOOL_NAMES: Readonly<Record<string, string>> = {
   "myMentionsTool": "my-mentions",
   "noteBacklinksTool": "memory-backlinks",
   "noteInboxTool": "access-note-inbox",
+  "outlineTool": "memory-outline",
   "pollChannelTool": "poll-channel",
   "postMessageTool": "post-message",
   "prepareMemoryWriteTool": "prepare-memory-write",

@@ -74,6 +74,7 @@ import * as MemoryList from './tools/memory-list.js'
 import * as MemoryCapture from './tools/memory-capture.js'
 import * as MemoryQuestions from './tools/memory-questions.js'
 import * as MemoryBacklinks from './tools/memory-backlinks.js'
+import * as MemoryOutline from './tools/memory-outline.js'
 import * as MemoryPut from './tools/memory-put.js'
 import * as MemorySearch from './tools/memory-search.js'
 import * as MemorySuggest from './tools/memory-suggest.js'
@@ -464,6 +465,10 @@ export class MemoryNamespace {
 
   async backlinks(input: MemoryBacklinks.Input): Promise<MemoryBacklinks.Output> {
     return this.callTool('noteBacklinksTool', input) as Promise<MemoryBacklinks.Output>
+  }
+
+  async outline(input: MemoryOutline.Input): Promise<MemoryOutline.Output> {
+    return this.callTool('outlineTool', input) as Promise<MemoryOutline.Output>
   }
 
   async put(input: MemoryPut.Input): Promise<MemoryPut.Output> {

@@ -87,6 +87,21 @@ export interface Input {
   };
   baseRevision?: number;
   /**
+   * Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.
+   *
+   * @maxItems 200
+   */
+  sections?: {
+    /**
+     * Topic label for the passage that starts here.
+     */
+    title: string;
+    /**
+     * The first words of that passage, copied exactly from content.
+     */
+    startsWith: string;
+  }[];
+  /**
    * Required justification for any tag that does not already exist. Tags resolve against the account's existing vocabulary; new tags require a one-line description.
    *
    * @maxItems 8
@@ -504,6 +519,25 @@ export type Output =
       conflict?: boolean;
       code?: string;
       error?: string;
+      /**
+       * How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.
+       */
+      format?: {
+        chars: number;
+        headings: number;
+        outlineSections: number;
+        autoParts: number;
+        longestUnstructured: {
+          chars: number;
+          under: string;
+        };
+        issues: {
+          code: string;
+          severity: "reject" | "fix" | "note";
+          where: string;
+          message: string;
+        }[];
+      };
     }
   | {
       delivery: {

@@ -65,11 +65,10 @@ export interface paths {
          *     page, or 35 Credits when the backup supplies the result. Full mode adds
          *     available same-page SERP features for 45 Credits; a full search whose
          *     page features cannot be collected is charged as a light search.
-         *     Both modes default to one page; set `pages: 2` explicitly for two unfiltered
-         *     organic pages without a backup provider. With `serpOnly: true`, `recency: week` or `month` returns
-         *     one page for 150 Credits. Combining recency with two pages is rejected
-         *     before acquisition or billing.
-         *     A 35-Credit-per-requested-page hold is settled after delivery.
+         *     Both modes default to one page. Request 2 to 10 pages for organic listings
+         *     without a backup provider. The service holds 20 Credits per requested page
+         *     and charges 20 per delivered page. A week or month filter requires one
+         *     page and costs 150 Credits.
          *     Omit or set `false` for a full People-Also-Ask harvest, which also returns SERP data
          *     (500 Credit base + 35 Credits per question actually returned; unused estimate is
          *     refunded). Runs synchronously and returns the result inline.
@@ -1281,12 +1280,12 @@ export interface components {
             /** @description Optional US ZIP override. */
             proxyZip?: string;
             /**
-             * @description Google result pages to fetch. Full mode alone does not request page 2. For serpOnly searches, two pages require an omitted recency filter.
+             * @description With serpOnly enabled, request 1 to 10 Google pages. Multiple pages require an unfiltered search without a saved identity. PAA supports 1 or 2 pages.
              * @default 1
              */
             pages: number;
             /**
-             * @description For serpOnly searches: light returns organic results; full adds available same-page SERP features.
+             * @description For serpOnly searches: light returns organic results; full adds available same-page SERP features on unfiltered one-page requests.
              * @default light
              * @enum {string}
              */
@@ -1297,7 +1296,7 @@ export interface components {
              */
             serpOnly: boolean;
             /**
-             * @description Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with pages 2 is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.
+             * @description Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with multiple search pages is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.
              * @enum {string}
              */
             recency?: "day" | "week" | "month" | "year";

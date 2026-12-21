@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 class SearchSerpInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
-    mode: Union[Literal['light', 'full'], None] = Field(None, alias='mode', description='Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, two-page, and browser-backup results contain organic listings only and mark rich features unsupported.')
+    mode: Union[Literal['light', 'full'], None] = Field(None, alias='mode', description='Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, multi-page, and browser-backup results contain organic listings only and mark rich features unsupported.')
     query: Annotated[str, Field(min_length=1)] = Field(..., alias='query', description='Search terms, including any desired location. The first query is sent unchanged. A one-page light search that returns only off-domain rows for a Reddit site scope can retry with a narrower Reddit thread scope.')
     location: Union[str, None] = Field(None, alias='location', description='Compatibility field. Ordinary search ignores this. Include a place in query when needed.')
     gl: Union[Annotated[str, Field(min_length=2, max_length=2)], None] = Field(None, alias='gl', description='Compatibility field. Ordinary search uses its fixed default market.')
@@ -14,7 +14,7 @@ class SearchSerpInput(BaseModel):
     device: Union[Literal['desktop', 'mobile'], None] = Field(None, alias='device', description='Compatibility field. Ordinary search uses desktop results.')
     idempotency_key: Union[Annotated[str, Field(min_length=8, max_length=200)], None] = Field(None, alias='idempotencyKey', description='Retry key: reuse after a timeout to avoid re-billing. New key per search.')
     serp_identity: Union[str, None] = Field(None, alias='serpIdentity', description='Optional persistent SERP identity created with serp_identity_create. Reuses the same saved browser state and fixed network address across calls.')
-    pages: Union[Annotated[int, Field(ge=1, le=2)], None] = Field(None, alias='pages', description='One page by default. Set 2 only when the user explicitly requests two pages; two-page searches have no backup provider, cannot combine recency or serpIdentity, and include organic listings only; if page 2 is unavailable, page 1 is returned and billed when available.')
+    pages: Union[Annotated[int, Field(ge=1, le=10)], None] = Field(None, alias='pages', description='Request 1 to 10 consecutive Google pages starting at page 1. Default 1. Multiple pages return organic results only, without recency, serpIdentity or a backup provider. Only delivered pages are billed.')
     link_resolution: Union[Literal['complete', 'deferred'], None] = Field(None, alias='linkResolution', description='Omit for the default. A one-page full search then delivers as soon as results are captured: most result links are final, and any that Google still wraps stay as working Google redirect links marked pending; search_serp_status with the returned jobId supplies their destination URLs at no charge, usually within a minute, and the result states the wait. Other searches wait for final links by default. complete always waits until every link is a real destination URL, which adds 30 to 60 seconds to a full search. deferred never waits.')
     recency: Union[Literal['week', 'month'], None] = Field(None, alias='recency', description='Limit Google results to the past week or past month. Date filters require one page and return organic listings only at 150 Credits. Omit for unfiltered results.')
 
@@ -35,8 +35,8 @@ SearchSerpOutputVariant1FeatureCompletionVariant1.__pydantic_config__ = ConfigDi
 
 
 SearchSerpOutputVariant1PaginationVariant1 = TypedDict('SearchSerpOutputVariant1PaginationVariant1', {
-    'requestedPages': Required[Union[Literal[1], Literal[2]]],
-    'capturedPages': Required[Union[Literal[1], Literal[2]]],
+    'requestedPages': Required[Annotated[int, Field(ge=1, le=10)]],
+    'capturedPages': Required[Annotated[int, Field(ge=1, le=10)]],
     'page2Status': Required[Literal['not_requested', 'not_attempted', 'captured', 'unavailable', 'failed']],
     'page1OrganicCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
     'page2OrganicCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
@@ -46,7 +46,7 @@ SearchSerpOutputVariant1PaginationVariant1.__pydantic_config__ = ConfigDict(extr
 
 
 SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem = TypedDict('SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem', {
-    'page': Required[Union[Literal[1], Literal[2]]],
+    'page': Required[Annotated[int, Field(ge=1, le=10)]],
     'resultCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
 })
 SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
@@ -54,10 +54,10 @@ SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem._
 
 SearchSerpOutputVariant1SerpCompletenessVariant1Pagination = TypedDict('SearchSerpOutputVariant1SerpCompletenessVariant1Pagination', {
     'status': Required[Literal['complete', 'incomplete']],
-    'requestedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(min_length=1, max_length=2)]],
-    'attemptedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(max_length=2)]],
-    'capturedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(max_length=2)]],
-    'pageResultCounts': Required[Annotated[list[SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem], Field(max_length=2)]],
+    'requestedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(min_length=1, max_length=10)]],
+    'attemptedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(max_length=10)]],
+    'capturedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(max_length=10)]],
+    'pageResultCounts': Required[Annotated[list[SearchSerpOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem], Field(max_length=10)]],
     'providerRequestCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
     'failureCode': Required[Union[str, None]],
 })

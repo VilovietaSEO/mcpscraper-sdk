@@ -46,3 +46,16 @@ test('the runnable example defaults safely, requests two pages explicitly, and p
   assert.match(example, /pagination is nullable/)
   assert.match(example, /never starts a[\s\S]*second PAA graph/)
 })
+
+test('Google search requests and coverage support ten pages independently of PAA', async () => {
+  const manifest = await readManifest()
+  const search = manifest.tools.find((tool: {name:string}) => tool.name === 'search_serp')
+  const pages = search.inputSchema.properties.pages
+  assert.deepEqual([pages.minimum, pages.default, pages.maximum], [1, 1, 10])
+  for (const name of ['search_serp', 'search_serp_status']) {
+    const output = manifest.tools.find((tool: {name:string}) => tool.name === name).outputSchema
+    const pagination = output.anyOf[0].properties.pagination.anyOf.find((item: {type:string}) => item.type === 'object')
+    assert.equal(pagination.properties.capturedPages.maximum, 10)
+    assert.equal(pagination.properties.requestedPages.maximum, 10)
+  }
+})
