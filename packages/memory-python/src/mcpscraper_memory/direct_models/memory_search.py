@@ -8,6 +8,7 @@ class MemorySearchInput(BaseModel):
     api_key: str | None = Field(None, alias="apiKey", description="Caller API key. Optional when the MCP session is authenticated.")
     session_id: str | None = Field(None, alias="sessionId", description="Session identifier. Optional; defaults to the current MCP session.")
     vault: str | None = Field(None, alias="vault", description="Exact logical vault handle to search. Omit to search every entitled vault.")
+    folder: str | None = Field(None, alias="folder", description="Folder path inside the vault, such as Projects/Client Projects. Limits the search to notes in that folder and its subfolders. Folder names appear in each result and in folders.")
     query: str = Field(..., alias="query", description="A focused search query with any distinctive names or wording.")
     depth: Literal['quick', 'standard', 'deep'] | None = Field(None, alias="depth", description="Quick for a known note, standard for a narrower search, and deep for broad recall. Defaults to deep.")
     user_message: str | None = Field(None, alias="userMessage", description="Original human wording. Used as a distinct query variant when useful and logged for quality review.")
@@ -28,6 +29,7 @@ class MemorySearchInput(BaseModel):
     rerank_top_n: int | None = Field(None, alias="rerankTopN", description="Final results retained after reranking. Default 30.")
     top_k: int | None = Field(None, alias="topK", description="Deprecated compatibility alias for rerankTopN. Prefer rerankTopN; default remains 30.")
     include_shared: bool | None = Field(None, alias="includeShared", description="Also search individually accepted shares. Default true. Exact note metadata filters exclude shares without accessible metadata.")
+    max_result_chars: int | None = Field(None, alias="maxResultChars", description="How much text to return, in characters. Omit it for a normal-sized answer for the chosen depth. Pass a larger number, up to 240000, when more passages and longer passages in one call are worth the context; pass a smaller one for a brief answer.")
 
 
 class MemorySearchOutput(BaseModel):
@@ -39,6 +41,8 @@ class MemorySearchOutput(BaseModel):
     planner: dict[str, Any] | None = Field(None, alias="planner", description="")
     rerank: dict[str, Any] | None = Field(None, alias="rerank", description="")
     results: list[dict[str, Any]] | None = Field(None, alias="results", description="")
+    folders: list[dict[str, Any]] | None = Field(None, alias="folders", description="Folders that hold the returned matches, most matches first. Pass one as folder to search inside it.")
+    entities: list[dict[str, Any]] | None = Field(None, alias="entities", description="CRM or Research records named in the query. Read one with the tool in readWith; a record may also appear in results with record set.")
     semantic_unavailable: bool | None = Field(None, alias="semanticUnavailable", description="")
     omitted_results: float | None = Field(None, alias="omittedResults", description="")
     evidence: dict[str, Any] | None = Field(None, alias="evidence", description="")

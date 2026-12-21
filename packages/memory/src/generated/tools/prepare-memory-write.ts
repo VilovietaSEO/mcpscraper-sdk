@@ -1330,4 +1330,7 @@ export interface Output {
   }[];
   instructions?: string[];
   error?: string;
+  format?: {
+    [k: string]: unknown;
+  };
 }

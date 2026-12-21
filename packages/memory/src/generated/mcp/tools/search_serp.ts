@@ -1,6 +1,6 @@
 export interface Input {
   /**
-   * Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, two-page, and browser-backup results contain organic listings only and mark rich features unsupported.
+   * Light returns organic results. Full adds available same-page features for an unfiltered one-page search. Date-filtered, multi-page, and browser-backup results contain organic listings only and mark rich features unsupported.
    */
   mode?: "light" | "full";
   /**
@@ -32,7 +32,7 @@ export interface Input {
    */
   serpIdentity?: string;
   /**
-   * One page by default. Set 2 only when the user explicitly requests two pages; two-page searches have no backup provider, cannot combine recency or serpIdentity, and include organic listings only; if page 2 is unavailable, page 1 is returned and billed when available.
+   * Request 1 to 10 consecutive Google pages starting at page 1. Default 1. Multiple pages return organic results only, without recency, serpIdentity or a backup provider. Only delivered pages are billed.
    */
   pages?: number;
   /**
@@ -68,8 +68,8 @@ export type Output =
         readyAfterSeconds: number;
       } | null;
       pagination: {
-        requestedPages: 1 | 2;
-        capturedPages: 1 | 2;
+        requestedPages: number;
+        capturedPages: number;
         page2Status: "not_requested" | "not_attempted" | "captured" | "unavailable" | "failed";
         page1OrganicCount: number;
         page2OrganicCount: number;
@@ -87,35 +87,291 @@ export type Output =
           status: "complete" | "incomplete";
           /**
            * @minItems 1
-           * @maxItems 2
+           * @maxItems 10
            */
-          requestedPages: [1 | 2] | [1 | 2, 1 | 2];
+          requestedPages:
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
-          attemptedPages: [] | [1 | 2] | [1 | 2, 1 | 2];
+          attemptedPages:
+            | []
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
-          capturedPages: [] | [1 | 2] | [1 | 2, 1 | 2];
+          capturedPages:
+            | []
+            | [number]
+            | [number, number]
+            | [number, number, number]
+            | [number, number, number, number]
+            | [number, number, number, number, number]
+            | [number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number]
+            | [number, number, number, number, number, number, number, number, number, number];
           /**
-           * @maxItems 2
+           * @maxItems 10
            */
           pageResultCounts:
             | []
             | [
                 {
-                  page: 1 | 2;
+                  page: number;
                   resultCount: number;
                 }
               ]
             | [
                 {
-                  page: 1 | 2;
+                  page: number;
                   resultCount: number;
                 },
                 {
-                  page: 1 | 2;
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                }
+              ]
+            | [
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
+                  resultCount: number;
+                },
+                {
+                  page: number;
                   resultCount: number;
                 }
               ];

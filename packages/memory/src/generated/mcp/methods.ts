@@ -180,6 +180,7 @@ import * as MemoryDeleteNote from './tools/delete-note.js'
 import * as MemoryExport from './tools/memory-export.js'
 import * as MemoryGet from './tools/memory-get.js'
 import * as MemoryList from './tools/memory-list.js'
+import * as MemoryOutline from './tools/memory-outline.js'
 import * as MemoryPut from './tools/memory-put.js'
 import * as MemorySearch from './tools/memory-search.js'
 import * as MemorySuggest from './tools/memory-suggest.js'
@@ -2336,6 +2337,11 @@ export const MCP_TOOL_BINDINGS = [
     "methodName": "list"
   },
   {
+    "name": "memory-outline",
+    "category": "memory",
+    "methodName": "outline"
+  },
+  {
     "name": "memory-put",
     "category": "memory",
     "methodName": "put"
@@ -3570,6 +3576,10 @@ export class MemoryNamespace {
 
   async list(input: MemoryList.Input = {} as MemoryList.Input): Promise<MemoryList.Output> {
     return this.callTool('memory-list', input) as Promise<MemoryList.Output>
+  }
+
+  async outline(input: MemoryOutline.Input): Promise<MemoryOutline.Output> {
+    return this.callTool('memory-outline', input) as Promise<MemoryOutline.Output>
   }
 
   async put(input: MemoryPut.Input): Promise<MemoryPut.Output> {

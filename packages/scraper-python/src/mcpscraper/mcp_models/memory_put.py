@@ -27,6 +27,13 @@ MemoryPutInputProps = TypedDict('MemoryPutInputProps', {
 MemoryPutInputProps.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
 
 
+MemoryPutInputSectionsItem = TypedDict('MemoryPutInputSectionsItem', {
+    'title': Required[Annotated[str, Field(min_length=3, max_length=80)]],
+    'startsWith': Required[Annotated[str, Field(min_length=12, max_length=200)]],
+})
+MemoryPutInputSectionsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=False)
+
+
 class MemoryPutInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=False)
 
@@ -38,6 +45,7 @@ class MemoryPutInput(BaseModel):
     props: Union[MemoryPutInputProps, None] = Field(None, alias='props', description='Obsidian note primitives plus vault-specific template fields. On edits, supplied fields patch the stored props instead of replacing the whole object; pass an empty array to deliberately clear a link list. Type/domain/folder also steer routing when no vault is given.')
     base_revision: Union[Union[float, int], None] = Field(None, alias='baseRevision', description='Revision from the current note read or prior successful write. Pass it with the complete merged body when editing: a mismatch rejects the write and returns the current note for reconciliation. Never replay the stale body unchanged. Required for edits through shareId; omission on owned notes permits last-write-wins.')
     tag_descriptions: Union[dict[str, str], None] = Field(None, alias='tagDescriptions', description="One-line meaning for any tag in props.tags that is new to the account, keyed by tag. Tags resolve against the account's existing vocabulary; new tags require a one-line description.")
+    sections: Union[Annotated[list[MemoryPutInputSectionsItem], Field(max_length=200)], None] = Field(None, alias='sections', description='Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it.')
 
 
 MemoryPutOutputVariant1Note = TypedDict('MemoryPutOutputVariant1Note', {
@@ -58,6 +66,33 @@ MemoryPutOutputVariant1Current = TypedDict('MemoryPutOutputVariant1Current', {
 MemoryPutOutputVariant1Current.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
 
 
+MemoryPutOutputVariant1FormatLongestUnstructured = TypedDict('MemoryPutOutputVariant1FormatLongestUnstructured', {
+    'chars': Required[Union[float, int]],
+    'under': Required[str],
+})
+MemoryPutOutputVariant1FormatLongestUnstructured.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemoryPutOutputVariant1FormatIssuesItem = TypedDict('MemoryPutOutputVariant1FormatIssuesItem', {
+    'code': Required[str],
+    'severity': Required[Literal['reject', 'fix', 'note']],
+    'where': Required[str],
+    'message': Required[str],
+})
+MemoryPutOutputVariant1FormatIssuesItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+MemoryPutOutputVariant1Format = TypedDict('MemoryPutOutputVariant1Format', {
+    'chars': Required[Union[float, int]],
+    'headings': Required[Union[float, int]],
+    'outlineSections': Required[Union[float, int]],
+    'autoParts': Required[Union[float, int]],
+    'longestUnstructured': Required[MemoryPutOutputVariant1FormatLongestUnstructured],
+    'issues': Required[list[MemoryPutOutputVariant1FormatIssuesItem]],
+})
+MemoryPutOutputVariant1Format.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 class MemoryPutOutputVariant1(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=True)
 
@@ -68,6 +103,7 @@ class MemoryPutOutputVariant1(BaseModel):
     current: Union[MemoryPutOutputVariant1Current, None] = Field(None, alias='current', description='Present only when conflict is true: the note as it stands now, so the caller can reconcile and retry without another round trip.')
     code: Union[str, None] = Field(None, alias='code', description='Machine-readable denial code when ok is false: quota_exceeded, free_cost_cap, or revision_conflict.')
     error: Union[str, None] = Field(None, alias='error', description='Human-readable failure reason when ok is false.')
+    format: Union[MemoryPutOutputVariant1Format, None] = Field(None, alias='format', description="How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note.")
 
 
 MemoryPutOutputVariant2DeliveryArtifactsItem = TypedDict('MemoryPutOutputVariant2DeliveryArtifactsItem', {

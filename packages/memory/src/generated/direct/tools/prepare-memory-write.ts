@@ -1331,6 +1331,9 @@ export type Output =
       }[];
       instructions?: string[];
       error?: string;
+      format?: {
+        [k: string]: unknown;
+      };
     }
   | {
       delivery: {

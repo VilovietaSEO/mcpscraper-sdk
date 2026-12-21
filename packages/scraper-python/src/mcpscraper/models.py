@@ -216,7 +216,7 @@ class ProxyMode(Enum):
 
 class Mode(Enum):
     """
-    For serpOnly searches: light returns organic results; full adds available same-page SERP features.
+    For serpOnly searches: light returns organic results; full adds available same-page SERP features on unfiltered one-page requests.
     """
 
     light = 'light'
@@ -225,7 +225,7 @@ class Mode(Enum):
 
 class Recency(Enum):
     """
-    Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with pages 2 is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.
+    Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with multiple search pages is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.
     """
 
     day = 'day'
@@ -257,13 +257,13 @@ class HarvestSyncRequest(BaseModel):
     )
     pages: int = Field(
         1,
-        description='Google result pages to fetch. Full mode alone does not request page 2. For serpOnly searches, two pages require an omitted recency filter.',
+        description='With serpOnly enabled, request 1 to 10 Google pages. Multiple pages require an unfiltered search without a saved identity. PAA supports 1 or 2 pages.',
         ge=1,
-        le=2,
+        le=10,
     )
     mode: Mode = Field(
         'light',
-        description='For serpOnly searches: light returns organic results; full adds available same-page SERP features.',
+        description='For serpOnly searches: light returns organic results; full adds available same-page SERP features on unfiltered one-page requests.',
     )
     serpOnly: bool = Field(
         False,
@@ -271,7 +271,7 @@ class HarvestSyncRequest(BaseModel):
     )
     recency: Recency | None = Field(
         None,
-        description='Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with pages 2 is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.',
+        description='Optional Google time filter. Ordinary search_serp accepts week or month for one page of organic results at 150 Credits; combining recency with multiple search pages is rejected before acquisition or billing. PAA harvest also accepts day and year. Omit for all-time results.',
     )
     debug: bool = False
 

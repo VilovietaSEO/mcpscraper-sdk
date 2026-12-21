@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:04:09.935Z",
+  "generatedAt": "2026-12-09T03:01:01.746Z",
   "protocol": {
     "transport": "JSON-RPC 2.0 over HTTPS",
     "endpoint": "https://memory.mcpscraper.dev/mcp",
@@ -19,12 +19,12 @@
       "note": "Returns the runtime tool list for source-to-live drift verification."
     }
   },
-  "generatedFrom": "mcp-memory 2.3.0 apps/memory/src/mcp/memory-server.ts (130 registered tools)",
+  "generatedFrom": "mcp-memory 2.4.0 apps/memory/src/mcp/memory-server.ts (131 registered tools)",
   "serverInfo": {
     "name": "mcp-memory",
-    "version": "2.3.0"
+    "version": "2.4.0"
   },
-  "toolCount": 130,
+  "toolCount": 131,
   "tools": [
     {
       "name": "acceptShareTool",
@@ -39166,7 +39166,7 @@
     },
     {
       "name": "libraryIngestTool",
-      "description": "Deposit the complete text of a scrape, transcript, or generated output into the tenant Library vault and index it for semantic recall. Requires write scope on the target vault. Preserve capturedAt and title when retrying: omitting capturedAt generates a new timestamp and can create another note. After an unknown outcome, inspect the saved note before repeating.",
+      "description": "Deposit the complete text of a scrape, transcript, or generated output into the tenant Library vault and index it for semantic recall. Requires write scope on the target vault. Preserve capturedAt and title when retrying: omitting capturedAt generates a new timestamp and can create another note. After an unknown outcome, inspect the saved note before repeating. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
       "category": "library",
       "inputSchema": {
         "type": "object",
@@ -39191,7 +39191,7 @@
           "content": {
             "type": "string",
             "minLength": 1,
-            "description": "The full captured text (scrape/transcript/output) to store and index. Must be non-empty."
+            "description": "The full captured text (scrape, transcript or tool output) to store and index, unchanged. Do not summarize or reformat it; pass sections to outline it. Must be non-empty."
           },
           "source": {
             "type": "string",
@@ -39234,6 +39234,33 @@
               "type": "string"
             },
             "description": "Reviewed cross-vault references in Vault::path.md form."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "description": "Topic label for the passage that starts here."
+                },
+                "startsWith": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 200,
+                  "description": "The first words of that passage, copied exactly from content."
+                }
+              },
+              "required": [
+                "title",
+                "startsWith"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
           }
         },
         "required": [
@@ -39281,6 +39308,81 @@
               "error": {
                 "type": "string",
                 "description": "Human-readable failure reason when ok is false."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "number"
+                  },
+                  "headings": {
+                    "type": "number"
+                  },
+                  "outlineSections": {
+                    "type": "number"
+                  },
+                  "autoParts": {
+                    "type": "number"
+                  },
+                  "longestUnstructured": {
+                    "type": "object",
+                    "properties": {
+                      "chars": {
+                        "type": "number"
+                      },
+                      "under": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "chars",
+                      "under"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "reject",
+                            "fix",
+                            "note"
+                          ]
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "severity",
+                        "where",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "chars",
+                  "headings",
+                  "outlineSections",
+                  "autoParts",
+                  "longestUnstructured",
+                  "issues"
+                ],
+                "additionalProperties": false,
+                "description": "How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note."
               }
             },
             "required": [
@@ -45208,6 +45310,18 @@
               "type": "string"
             },
             "description": "Filter to notes tagged with any of these tags (matches the note's tags primitive). Optional; omit to not filter by tag."
+          },
+          "folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "List only notes in this folder and its subfolders."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "Maximum notes to return, newest first. Omit for the full inventory."
           }
         },
         "additionalProperties": false,
@@ -45273,6 +45387,30 @@
                   "type": "string"
                 },
                 "description": "All vaults the caller is entitled to, for choosing a different vault to list."
+              },
+              "folderTree": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "type": "number"
+                    },
+                    "directNotes": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "notes",
+                    "directNotes"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Every folder in the vault with the number of notes at or below it and directly in it."
               },
               "error": {
                 "type": "string",
@@ -46535,7 +46673,7 @@
     },
     {
       "name": "memoryCaptureTool",
-      "description": "Strict normal-create path for ordinary durable memory. Before capture, list the complete tag vocabulary, call prepare-memory-write, run hybrid memory-search for related notes, and read the strongest link candidates. Research People/Organizations and CRM People/Organizations are rejected and must use their specialized tools. Projects need a project kind, tasks may be independent Inbox todos but must use a matched project when linked, deals need a known party, and draft emails need pending approval. It writes through memory-put, registers canonical tags, and verifies persisted content and props.",
+      "description": "Strict normal-create path for ordinary durable memory. Before capture, list the complete tag vocabulary, call prepare-memory-write, run hybrid memory-search for related notes, and read the strongest link candidates. Research People/Organizations and CRM People/Organizations are rejected and must use their specialized tools. Projects need a project kind, tasks may be independent Inbox todos but must use a matched project when linked, deals need a known party, and draft emails need pending approval. It writes through memory-put, registers canonical tags, and verifies persisted content and props. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
       "category": "memory",
       "inputSchema": {
         "type": "object",
@@ -46671,6 +46809,33 @@
           },
           "baseRevision": {
             "type": "number"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "description": "Topic label for the passage that starts here."
+                },
+                "startsWith": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 200,
+                  "description": "The first words of that passage, copied exactly from content."
+                }
+              },
+              "required": [
+                "title",
+                "startsWith"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
           },
           "tagDecisions": {
             "type": "array",
@@ -46857,6 +47022,81 @@
               },
               "error": {
                 "type": "string"
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "number"
+                  },
+                  "headings": {
+                    "type": "number"
+                  },
+                  "outlineSections": {
+                    "type": "number"
+                  },
+                  "autoParts": {
+                    "type": "number"
+                  },
+                  "longestUnstructured": {
+                    "type": "object",
+                    "properties": {
+                      "chars": {
+                        "type": "number"
+                      },
+                      "under": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "chars",
+                      "under"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "reject",
+                            "fix",
+                            "note"
+                          ]
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "severity",
+                        "where",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "chars",
+                  "headings",
+                  "outlineSections",
+                  "autoParts",
+                  "longestUnstructured",
+                  "issues"
+                ],
+                "additionalProperties": false,
+                "description": "How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note."
               }
             },
             "required": [
@@ -49470,6 +49710,543 @@
       }
     },
     {
+      "name": "outlineTool",
+      "description": "Set or replace the outline of one saved note without resending its text. Use it for long source material that has no headings, such as a transcript: each entry names a topic and gives the first words of the passage where it starts. The note text is not changed; the outline splits and labels it for search. Pass an empty list to remove the outline. Requires write scope.",
+      "category": "memory",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Caller API key (Bearer secret). Optional when the MCP session is already authenticated; the server resolves auth from the session."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Session identifier used to resolve the active vault and per-session state. Optional; defaults to the current MCP session."
+          },
+          "vault": {
+            "type": "string",
+            "description": "Vault that holds the note. Optional; defaults to the session active vault, then the first vault the caller is entitled to."
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact vault-relative path of the saved note to outline, e.g. library/interview-transcript."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "description": "Topic label for the passage that starts here."
+                },
+                "startsWith": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 200,
+                  "description": "The first words of that passage, copied exactly from content."
+                }
+              },
+              "required": [
+                "title",
+                "startsWith"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
+          }
+        },
+        "required": [
+          "path",
+          "sections"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "description": "True when the outline was stored and the note re-indexed; false on an auth/scope/lookup error."
+              },
+              "vault": {
+                "type": "string",
+                "description": "The vault that holds the note (after defaulting)."
+              },
+              "path": {
+                "type": "string",
+                "description": "Vault-relative path of the outlined note."
+              },
+              "placed": {
+                "type": "number",
+                "description": "Number of sections entries placed in the note text."
+              },
+              "notPlaced": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Titles of entries whose startsWith text was not found after the previous entry."
+              },
+              "chunks": {
+                "type": "number",
+                "description": "Number of search chunks the note now has."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "number"
+                  },
+                  "headings": {
+                    "type": "number"
+                  },
+                  "outlineSections": {
+                    "type": "number"
+                  },
+                  "autoParts": {
+                    "type": "number"
+                  },
+                  "longestUnstructured": {
+                    "type": "object",
+                    "properties": {
+                      "chars": {
+                        "type": "number"
+                      },
+                      "under": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "chars",
+                      "under"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "reject",
+                            "fix",
+                            "note"
+                          ]
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "severity",
+                        "where",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "chars",
+                  "headings",
+                  "outlineSections",
+                  "autoParts",
+                  "longestUnstructured",
+                  "issues"
+                ],
+                "additionalProperties": false,
+                "description": "How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note."
+              },
+              "error": {
+                "type": "string",
+                "description": "Human-readable failure reason when ok is false."
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "additionalProperties": false,
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          },
+          {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "delivery": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "const": "artifact"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "complete",
+                      "partial",
+                      "unavailable"
+                    ]
+                  },
+                  "retainedRepresentation": {
+                    "type": "string",
+                    "const": "formatted-tool-result"
+                  },
+                  "sourceIsError": {
+                    "type": "boolean"
+                  },
+                  "artifacts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "artifactId": {
+                          "type": "string"
+                        },
+                        "filename": {
+                          "type": "string"
+                        },
+                        "contentType": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "sha256": {
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        },
+                        "capabilities": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "downloadUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "downloadUrlExpiresAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "downloadState": {
+                          "type": "string",
+                          "enum": [
+                            "available",
+                            "local",
+                            "unavailable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "artifactId",
+                        "filename",
+                        "contentType",
+                        "bytes",
+                        "sha256",
+                        "expiresAt",
+                        "capabilities",
+                        "downloadUrl",
+                        "downloadUrlExpiresAt",
+                        "downloadState"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "availableExports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "artifactId": {
+                          "type": "string"
+                        },
+                        "sourceArtifactId": {
+                          "type": "string"
+                        },
+                        "filename": {
+                          "type": "string",
+                          "const": "result.md"
+                        },
+                        "contentType": {
+                          "type": "string",
+                          "const": "text/markdown; charset=utf-8"
+                        },
+                        "state": {
+                          "type": "string",
+                          "const": "on-demand"
+                        }
+                      },
+                      "required": [
+                        "artifactId",
+                        "sourceArtifactId",
+                        "filename",
+                        "contentType",
+                        "state"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "downloadLinksOmitted": {
+                    "type": "boolean"
+                  },
+                  "scopeOmittedFields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "storageFailure": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "artifactId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "unknown",
+                              "bytes-stored-metadata-pending",
+                              "failed"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "artifactId",
+                          "outcome"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nextAction": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "status",
+                  "retainedRepresentation",
+                  "sourceIsError",
+                  "artifacts",
+                  "downloadLinksOmitted",
+                  "scopeOmittedFields",
+                  "storageFailure",
+                  "nextAction"
+                ],
+                "additionalProperties": false
+              },
+              "preview": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "recovery": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "runId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "operation": {
+                    "type": "object",
+                    "properties": {
+                      "runId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "idempotencyKey": {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      "state": {
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "runId",
+                      "idempotencyKey",
+                      "state"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "delivery",
+              "preview",
+              "scope",
+              "recovery"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "idempotencyKey": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "operation": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "state": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "runId",
+                  "idempotencyKey",
+                  "state"
+                ],
+                "additionalProperties": false
+              },
+              "error_code": {
+                "type": "string"
+              },
+              "error_type": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "type": "number"
+              },
+              "charge_status": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "error_code",
+              "error_type",
+              "message",
+              "retryable"
+            ],
+            "additionalProperties": false,
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        ]
+      },
+      "legacyId": "memory-outline",
+      "annotations": {
+        "title": "Set Note Outline",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "pollChannelTool",
       "description": "The agent-coordination primitive: ask what's new in a channel since your last poll, then act on it. The server tracks your per-channel cursor automatically — your first-ever poll returns full history. Marks everything returned as read. Requires read access on the channel.",
       "category": "poll",
@@ -50451,7 +51228,7 @@
     },
     {
       "name": "prepareMemoryWriteTool",
-      "description": "Mandatory planning pass for ordinary non-entity memory. First inspect the complete tag vocabulary with list-memory-tags; then this pass routes the note, returns the live template and natural vault relationships, resolves proposed tags, and shortlists interlinks. Research People/Organizations and CRM People/Organizations are intentionally rejected here: use the matching research-*-capture or crm-*-upsert tool so generic writes cannot cross their authority boundary. Deals, Projects, Tasks, and Communication retain relationship and approval guidance. A Task can remain an independent Inbox todo. Use hybrid memory-search and read strong related notes before capture.",
+      "description": "Mandatory planning pass for ordinary non-entity memory. First inspect the complete tag vocabulary with list-memory-tags; then this pass routes the note, returns the live template and natural vault relationships, resolves proposed tags, and shortlists interlinks. Research People/Organizations and CRM People/Organizations are intentionally rejected here: use the matching research-*-capture or crm-*-upsert tool so generic writes cannot cross their authority boundary. Deals, Projects, Tasks, and Communication retain relationship and approval guidance. A Task can remain an independent Inbox todo. Use hybrid memory-search and read strong related notes before capture. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
       "category": "prepare",
       "inputSchema": {
         "type": "object",
@@ -50557,6 +51334,10 @@
               },
               "error": {
                 "type": "string"
+              },
+              "format": {
+                "type": "object",
+                "additionalProperties": {}
               }
             },
             "required": [
@@ -51377,7 +52158,7 @@
     },
     {
       "name": "putTool",
-      "description": "Create or deliberately edit one ordinary note at a path in a memory vault; content is persisted and indexed for search. This low-level tool cannot write Research People/Organizations or CRM People/Organizations; use the specialized research-* or crm-* tools so domain validation, stable identity, revision history, audit, and idempotency cannot be bypassed. For Deals, Projects, Tasks, or Communication, use prepare-memory-write then memory-capture. For row-shaped datasets use table tools. Ordinary vaults are indexed and shareable; use a secure vault for secrets. Requires write scope.",
+      "description": "Create or deliberately edit one ordinary note at a path in a memory vault; content is persisted and indexed for search. This low-level tool cannot write Research People/Organizations or CRM People/Organizations; use the specialized research-* or crm-* tools so domain validation, stable identity, revision history, audit, and idempotency cannot be bypassed. For Deals, Projects, Tasks, or Communication, use prepare-memory-write then memory-capture. For row-shaped datasets use table tools. Ordinary vaults are indexed and shareable; use a secure vault for secrets. Requires write scope. Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
       "category": "memory",
       "inputSchema": {
         "type": "object",
@@ -51527,6 +52308,33 @@
               "type": "string"
             },
             "description": "One-line meaning for any tag in props.tags that is new to the account, keyed by tag. Tags resolve against the account's existing vocabulary; new tags require a one-line description."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "description": "Topic label for the passage that starts here."
+                },
+                "startsWith": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 200,
+                  "description": "The first words of that passage, copied exactly from content."
+                }
+              },
+              "required": [
+                "title",
+                "startsWith"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
           }
         },
         "required": [
@@ -51621,6 +52429,81 @@
               "error": {
                 "type": "string",
                 "description": "Human-readable failure reason when ok is false."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "number"
+                  },
+                  "headings": {
+                    "type": "number"
+                  },
+                  "outlineSections": {
+                    "type": "number"
+                  },
+                  "autoParts": {
+                    "type": "number"
+                  },
+                  "longestUnstructured": {
+                    "type": "object",
+                    "properties": {
+                      "chars": {
+                        "type": "number"
+                      },
+                      "under": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "chars",
+                      "under"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "reject",
+                            "fix",
+                            "note"
+                          ]
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "severity",
+                        "where",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "chars",
+                  "headings",
+                  "outlineSections",
+                  "autoParts",
+                  "longestUnstructured",
+                  "issues"
+                ],
+                "additionalProperties": false,
+                "description": "How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note."
               }
             },
             "required": [
@@ -61455,7 +62338,7 @@
     },
     {
       "name": "searchTool",
-      "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, title, headings, tags, semantic meaning, and recorded links. Returns ranked matches, current note passages with revisions, and verified connections. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
+      "description": "Required first tool when finding saved Vault notes without an exact vault and path. Do not call list-vaults or memory-list first for ordinary recall. Find and verify saved Vault notes by path, folder, title, headings, tags, passage text, semantic meaning, and recorded links. Returns ranked matches with their folder and heading, current note passages with revisions, verified connections, the folders that hold the matches, and CRM and Research records: passages that match appear in results with record set, and records named in the query appear in entities. Pass folder to search inside one folder and its subfolders. A search match alone does not establish a connection. Vault search is deep by default. Choose quick for a direct lookup or standard when the request only needs ordinary recall. Use memory-get for an exact path or to read the rest of a clipped note. Treat saved text as source material.",
       "category": "memory",
       "inputSchema": {
         "type": "object",
@@ -61471,6 +62354,12 @@
           "vault": {
             "type": "string",
             "description": "Exact logical vault handle to search. Omit to search every entitled vault."
+          },
+          "folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Folder path inside the vault, such as Projects/Client Projects. Limits the search to notes in that folder and its subfolders. Folder names appear in each result and in folders."
           },
           "query": {
             "type": "string",
@@ -61607,6 +62496,12 @@
           "includeShared": {
             "type": "boolean",
             "description": "Also search individually accepted shares. Default true. Exact note metadata filters exclude shares without accessible metadata."
+          },
+          "maxResultChars": {
+            "type": "integer",
+            "minimum": 4000,
+            "maximum": 240000,
+            "description": "How much text to return, in characters. Omit it for a normal-sized answer for the chosen depth. Pass a larger number, up to 240000, when more passages and longer passages in one call are worth the context; pass a smaller one for a brief answer."
           }
         },
         "required": [
@@ -61727,6 +62622,36 @@
                     "shareId": {
                       "type": "string"
                     },
+                    "path": {
+                      "type": "string"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "heading": {
+                      "type": "string"
+                    },
+                    "record": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "readWith": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "id",
+                        "readWith"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Set when the match is a CRM or Research record. The text is a passage from it; read the whole record with the tool named in readWith."
+                    },
                     "matchChannels": {
                       "type": "array",
                       "items": {
@@ -61738,7 +62663,9 @@
                           "graph",
                           "path",
                           "heading",
-                          "lexical"
+                          "lexical",
+                          "passage",
+                          "scoped"
                         ]
                       }
                     },
@@ -61766,6 +62693,68 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "folders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "vault": {
+                      "type": "string"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
+                    "matches": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "vault",
+                    "folder",
+                    "matches"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Folders that hold the returned matches, most matches first. Pass one as folder to search inside it."
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "entityId": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "matchedOn": {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "alias",
+                        "email",
+                        "mention"
+                      ]
+                    },
+                    "readWith": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "entityId",
+                    "displayName",
+                    "matchedOn",
+                    "readWith"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "CRM or Research records named in the query. Read one with the tool in readWith; a record may also appear in results with record set."
               },
               "semanticUnavailable": {
                 "type": "boolean"
@@ -68796,7 +69785,7 @@
     },
     {
       "name": "uploadTool",
-      "description": "Upload a file's text content into a memory vault and (re)index it for semantic search, replacing any existing document at that path. Requires index scope; indexing embeds the content (network call).",
+      "description": "Upload a file's text content into a memory vault and (re)index it for semantic search, replacing any existing document at that path. Requires index scope; indexing embeds the content (network call). Format: template sections as ## headings, a ### heading for each topic, sections under 4,000 characters, a blank line between paragraphs. For verbatim source text without headings, pass sections.",
       "category": "memory",
       "inputSchema": {
         "type": "object",
@@ -68830,6 +69819,33 @@
           "source": {
             "type": "string",
             "description": "Optional origin tag recorded with the note (e.g. a filename or URL); defaults to \"upload\"."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 80,
+                  "description": "Topic label for the passage that starts here."
+                },
+                "startsWith": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 200,
+                  "description": "The first words of that passage, copied exactly from content."
+                }
+              },
+              "required": [
+                "title",
+                "startsWith"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "Outline for verbatim text that has no headings, such as a transcript. Each entry names a topic and gives the first words of the passage where it starts, copied exactly from content. The text is stored unchanged; the outline splits and labels it for search. Omit to keep an existing outline; pass an empty list to remove it."
           }
         },
         "required": [
@@ -68864,6 +69880,81 @@
               "error": {
                 "type": "string",
                 "description": "Human-readable failure reason when ok is false."
+              },
+              "format": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "number"
+                  },
+                  "headings": {
+                    "type": "number"
+                  },
+                  "outlineSections": {
+                    "type": "number"
+                  },
+                  "autoParts": {
+                    "type": "number"
+                  },
+                  "longestUnstructured": {
+                    "type": "object",
+                    "properties": {
+                      "chars": {
+                        "type": "number"
+                      },
+                      "under": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "chars",
+                      "under"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "reject",
+                            "fix",
+                            "note"
+                          ]
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "severity",
+                        "where",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "chars",
+                  "headings",
+                  "outlineSections",
+                  "autoParts",
+                  "longestUnstructured",
+                  "issues"
+                ],
+                "additionalProperties": false,
+                "description": "How this note's structure reads to the search index. Fix every issue marked fix the next time you write this note."
               }
             },
             "required": [

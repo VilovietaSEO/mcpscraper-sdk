@@ -25,8 +25,8 @@ SearchSerpStatusOutputVariant1FeatureCompletionVariant1.__pydantic_config__ = Co
 
 
 SearchSerpStatusOutputVariant1PaginationVariant1 = TypedDict('SearchSerpStatusOutputVariant1PaginationVariant1', {
-    'requestedPages': Required[Union[Literal[1], Literal[2]]],
-    'capturedPages': Required[Union[Literal[1], Literal[2]]],
+    'requestedPages': Required[Annotated[int, Field(ge=1, le=10)]],
+    'capturedPages': Required[Annotated[int, Field(ge=1, le=10)]],
     'page2Status': Required[Literal['not_requested', 'not_attempted', 'captured', 'unavailable', 'failed']],
     'page1OrganicCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
     'page2OrganicCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
@@ -36,7 +36,7 @@ SearchSerpStatusOutputVariant1PaginationVariant1.__pydantic_config__ = ConfigDic
 
 
 SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem = TypedDict('SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem', {
-    'page': Required[Union[Literal[1], Literal[2]]],
+    'page': Required[Annotated[int, Field(ge=1, le=10)]],
     'resultCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
 })
 SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
@@ -44,10 +44,10 @@ SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCounts
 
 SearchSerpStatusOutputVariant1SerpCompletenessVariant1Pagination = TypedDict('SearchSerpStatusOutputVariant1SerpCompletenessVariant1Pagination', {
     'status': Required[Literal['complete', 'incomplete']],
-    'requestedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(min_length=1, max_length=2)]],
-    'attemptedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(max_length=2)]],
-    'capturedPages': Required[Annotated[list[Union[Literal[1], Literal[2]]], Field(max_length=2)]],
-    'pageResultCounts': Required[Annotated[list[SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem], Field(max_length=2)]],
+    'requestedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(min_length=1, max_length=10)]],
+    'attemptedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(max_length=10)]],
+    'capturedPages': Required[Annotated[list[Annotated[int, Field(ge=1, le=10)]], Field(max_length=10)]],
+    'pageResultCounts': Required[Annotated[list[SearchSerpStatusOutputVariant1SerpCompletenessVariant1PaginationPageResultCountsItem], Field(max_length=10)]],
     'providerRequestCount': Required[Annotated[int, Field(ge=0, le=9007199254740991)]],
     'failureCode': Required[Union[str, None]],
 })

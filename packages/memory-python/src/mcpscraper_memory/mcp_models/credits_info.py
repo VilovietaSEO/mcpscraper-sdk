@@ -10,6 +10,46 @@ class CreditsInfoInput(BaseModel):
     include_ledger: Union[bool, None] = Field(None, alias='includeLedger', description='Whether to include recent credit ledger entries')
 
 
+CreditsInfoOutputVariant1ConnectionPricingPreviewPlansItem = TypedDict('CreditsInfoOutputVariant1ConnectionPricingPreviewPlansItem', {
+    'key': Required[str],
+    'name': Required[str],
+    'monthlyCents': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'slots': Required[Union[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)], None]],
+    'credits': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'browsers': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+})
+CreditsInfoOutputVariant1ConnectionPricingPreviewPlansItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+CreditsInfoOutputVariant1ConnectionPricingPreviewStarterAddOnsItem = TypedDict('CreditsInfoOutputVariant1ConnectionPricingPreviewStarterAddOnsItem', {
+    'key': Required[str],
+    'name': Required[str],
+    'monthlyCents': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'slots': Required[Union[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)], None]],
+})
+CreditsInfoOutputVariant1ConnectionPricingPreviewStarterAddOnsItem.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+CreditsInfoOutputVariant1ConnectionPricingPreview = TypedDict('CreditsInfoOutputVariant1ConnectionPricingPreview', {
+    'version': Required[str],
+    'plans': Required[list[CreditsInfoOutputVariant1ConnectionPricingPreviewPlansItem]],
+    'starterAddOns': Required[list[CreditsInfoOutputVariant1ConnectionPricingPreviewStarterAddOnsItem]],
+    'integrationFeeBasisPoints': NotRequired[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'warehouseFeeBasisPoints': NotRequired[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'creditsPerUsd': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'recurringConnectionChargeCredits': Required[Literal[0]],
+})
+CreditsInfoOutputVariant1ConnectionPricingPreview.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
+CreditsInfoOutputVariant1ConnectionEntitlementVariant1 = TypedDict('CreditsInfoOutputVariant1ConnectionEntitlementVariant1', {
+    'slots': Required[Union[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)], None]],
+    'quantity': Required[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)]],
+    'version': Required[str],
+})
+CreditsInfoOutputVariant1ConnectionEntitlementVariant1.__pydantic_config__ = ConfigDict(extra="allow", strict=True)
+
+
 CreditsInfoOutputVariant1MatchedCostVariant1 = TypedDict('CreditsInfoOutputVariant1MatchedCostVariant1', {
     'label': Required[str],
     'credits': Required[Union[float, int]],
@@ -82,6 +122,10 @@ CreditsInfoOutputVariant1ConnectedAccountsVariant1.__pydantic_config__ = ConfigD
 class CreditsInfoOutputVariant1(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="allow", strict=True)
 
+    connection_pricing_preview: Union[CreditsInfoOutputVariant1ConnectionPricingPreview, None] = Field(None, alias='connectionPricingPreview', description='')
+    connection_subscription_monthly_cents: Union[Union[Annotated[int, Field(ge=-9007199254740991, le=9007199254740991)], None], None] = Field(None, alias='connectionSubscriptionMonthlyCents', description='')
+    connection_billing_url: Union[str, None] = Field(None, alias='connectionBillingUrl', description='')
+    connection_entitlement: Union[Union[CreditsInfoOutputVariant1ConnectionEntitlementVariant1, None], None] = Field(None, alias='connectionEntitlement', description='')
     balance_credits: Union[Union[float, int], None] = Field(..., alias='balanceCredits', description='')
     matched_cost: Union[CreditsInfoOutputVariant1MatchedCostVariant1, None] = Field(..., alias='matchedCost', description='')
     costs: list[CreditsInfoOutputVariant1CostsItem] = Field(..., alias='costs', description='')

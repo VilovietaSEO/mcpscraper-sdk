@@ -131,6 +131,7 @@ test('search sends the query and prints organic results', async () => {
   }
   assert.equal(capturedBody.query, 'roof repair denver')
   assert.equal(capturedBody.serpOnly, true)
+  assert.equal(capturedBody.pages, 1)
   assert.ok(capture.logs.some((l) => l.includes('Example')))
 })
 
@@ -501,4 +502,20 @@ test('invalid declared attribution fails before sending a request', async () => 
   }
   assert.equal(requestCount, 0)
   assert.ok(capture.errors.length > 0)
+})
+
+test('search sends ten pages and rejects out-of-range counts before dispatch', async () => {
+  const requests: number[] = []
+  const fetchImpl = async (_url: string | URL, init?: RequestInit) => {
+    requests.push(JSON.parse(String(init?.body)).pages)
+    return jsonResponse(200, { result: { organicResults: [] } })
+  }
+  const search = (pages: string) => {
+    const program = createProgram(fetchImpl as typeof fetch)
+    program.commands.find(command => command.name() === 'search')!.exitOverride().configureOutput({ writeErr: () => {} })
+    return program.parseAsync(['node', 'mcpscraper', '--api-key', 'sk_test', 'search', 'California trails', '--pages', pages])
+  }
+  await search('10')
+  for (const pages of ['0', '11', '2.5']) await assert.rejects(search(pages), /invalid/)
+  assert.deepEqual(requests, [10])
 })
